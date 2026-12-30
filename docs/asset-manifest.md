@@ -1,6 +1,6 @@
 # 手動配置する素材
 
-全15点を配置済み。public は直接配信されるため、公開可能な素材だけを置く。SVGは外部参照やスクリプトがないことを確認する。
+全16点を配置済み。public は直接配信されるため、公開可能な素材だけを置く。SVGは外部参照やスクリプトがないことを確認する。
 
 |ファイル名|配置先|用途|対象|形式|
 |---|---|---|---|---|
@@ -18,6 +18,7 @@
 |bubble_8.svg|public/bubbles/|会話バブル 8|PC・Mobile|SVG|
 |bubble_9.svg|public/bubbles/|会話バブル 9|PC・Mobile|SVG|
 |bubble_10.svg|public/bubbles/|会話バブル 10|PC・Mobile|SVG|
+|input-frame.svg|public/ui/conversation/|自由入力の手描き枠|PC・Mobile|SVG|
 |whats_new.webp|public/contents/whats-new/|What’s New掲示板|PC・Mobile|WebP|
 
 横長の星空と雲は 2560×1440、縦長の星空と月は 1440×2560。配置は[画面設計](design/ui-design.md)を参照。バブルの選択条件と文字の収容範囲は実素材で決定する。

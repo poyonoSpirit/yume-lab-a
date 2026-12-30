@@ -1,0 +1,38 @@
+.overlay {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  overflow: hidden;
+}
+.overlay::backdrop {
+  background: #35367038;
+  backdrop-filter: blur(6px);
+}
+.scroll {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding-block: max(58px, 5dvh) max(36px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.close {
+  position: absolute;
+  z-index: 1;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(3vw, env(safe-area-inset-right));
+  background: #fffef5;
+  color: #41426c;
+  border: 2px solid #dedef4;
+  border-radius: 47% 53% 49% 51%;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  cursor: pointer;
+}

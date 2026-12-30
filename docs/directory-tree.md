@@ -1,6 +1,6 @@
 # 構成と予定責務
 
-実行基盤導入後の構成。app/ のページと API は動作確認用の最小限の定義のみ。右側には将来の責務も含む。自動生成される node_modules/、.next/、next-env.d.ts は省略する。
+実行基盤導入後の構成。実装範囲は[開発状況](development/current-state.md)を参照。右側には将来の責務も含む。自動生成される node_modules/、.next/、next-env.d.ts は省略する。
 
 ```text
 yume-lab-a/
@@ -13,6 +13,7 @@ yume-lab-a/
 │   │   └── (.)whats-new/
 │   │       └── page.tsx  会話からの遷移を捕捉し掲示板を重ねる
 │   ├── whats-new/
+│   │   ├── loadWhatsNew.ts  サーバーでの依存の組み立てとキャッシュ
 │   │   └── page.tsx  直接アクセス・再読み込み時の星空と掲示板を構成
 │   ├── studio/
 │   │   ├── layout.tsx  開発者画面の公開可否を確認し共通枠を構成
@@ -58,7 +59,8 @@ yume-lab-a/
 │   ├── notion/
 │   │   ├── notionClient.ts  サーバーからNotionに接続
 │   │   ├── NotionSSOTRepository.ts  SSOTRepositoryを実装し文書を取得
-│   │   └── notionMapper.ts  Notion固有の応答をSSOTDocumentへ変換
+│   │   ├── NotionContentRepository.ts  公開専用ページの読み取り契約を実装
+│   │   └── notionMapper.ts  本文BlockをContentへ変換
 │   ├── gemini/
 │   │   ├── geminiClient.ts  サーバーからGeminiに接続
 │   │   ├── GeminiConversationGateway.ts  ConversationGatewayを実装し入出力を相互変換
@@ -108,6 +110,7 @@ yume-lab-a/
 │   │   ├── desktop/
 │   │   ├── mobile/
 │   │   └── shared/
+│   ├── ui/conversation/input-frame.svg  入力欄の手描き枠
 │   ├── bubbles/
 │   └── contents/
 │       └── whats-new/

@@ -3,11 +3,14 @@ import ConversationBubble from "./ConversationBubble";
 import { useConversationScroll } from "./useConversationScroll";
 import styles from "./Conversation.module.css";
 
-export default function ConversationHistory({ history }: { history: Conversation }) {
-  const scroll = useConversationScroll(history.length);
+export default function ConversationHistory({ history, pending }: { history: Conversation; pending: boolean }) {
+  const scroll = useConversationScroll(history.length, pending);
   return (
     <div {...scroll} role="log" aria-label="会話履歴" tabIndex={0} className={styles.history}>
       {history.map(message => <ConversationBubble key={message.id} message={message} />)}
+      {pending && <div role="status" aria-label="回答を待っています" className={styles.waiting}>
+        <ConversationBubble message={{ id: -1, role: "poyon", kind: "text", text: "・・・" }} />
+      </div>}
     </div>
   );
 }

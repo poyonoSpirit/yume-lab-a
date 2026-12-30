@@ -10,13 +10,13 @@
 
 ## 技術と構成
 
-Next.js App Router、React、TypeScript、CSS / CSS Modules を使用する。バージョンは [package.json](package.json) で確認できる。Notion、Gemini API、Gemini File Search、Vercel は採用予定。開発履歴は Git で管理する。
+Next.js App Router、React、TypeScript、CSS / CSS Modules を使用する。バージョンは [package.json](package.json) で確認できる。Notion は What’s New で使用。ローカルの自由会話は Gemini API を使用。Gemini File Search、Vercel は採用予定。開発履歴は Git で管理する。
 
 App が経路と依存を組み立て、Presentation が表示と操作、Application がユースケースと契約、Domain が概念と規則、Infrastructure が外部接続を担う。Config は設定、Data は派生物、Public は配信用素材を管理する。
 
 ## ローカルでの実行
 
-Node.js 20.9 以上と npm を使用する。起動確認に環境変数は不要。
+Node.js 20.9 以上と npm を使用する。ホームの起動確認に環境変数は不要。What’s New は .env.example を参考に .env.local に NOTION_API_TOKEN、NOTION_API_VERSION、NOTION_WHATS_NEW_PAGE_ID を設定する。公開専用ページだけを指定する。[取得とキャッシュ](docs/application-flows.md)を参照。
 
 ```sh
 npm ci
@@ -30,6 +30,10 @@ npm run lint
 npm run build
 npm start
 ```
+
+### ローカルの自由会話
+
+.env.local に GEMINI_API_KEY と GEMINI_MODEL を設定する（モデル例は .env.example）。起動中に依存を追加した場合は開発サーバーを再起動し、npm run dev が案内する localhost の URL で開く。自由入力と[直近の会話](docs/application-flows.md#5-ユーザー入力--gemini--会話応答)が Google に送信され、契約に応じて課金される。秘密情報を入力しない。定型目次は設定不要。本番ビルドでは自由入力と会話 API を無効化する。開発サーバーを外部公開しない。
 
 ## 開発資料の案内
 

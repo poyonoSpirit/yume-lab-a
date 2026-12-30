@@ -22,7 +22,7 @@
   padding: 1.8em 2.2em;
   position: relative;
   isolation: isolate;
-  white-space: pre-line;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-break: strict;
   text-wrap: balance;
@@ -58,7 +58,7 @@
   padding: 1dvh 0 max(4dvh, env(safe-area-inset-bottom));
 }
 
-.preset, .input {
+.preset {
   box-sizing: border-box;
   border: 1.5px solid #7375a6;
   border-radius: 18% 15% 13% 20% / 55% 68% 34% 43%;
@@ -83,12 +83,61 @@
   transform: translateY(2px);
 }
 
-.input {
+.composer {
   width: min(100%, 30em);
   justify-self: center;
-  padding: .55em 1em;
+  min-width: 0;
+}
+
+.composer [role="alert"] {
+  display: block;
+  background: #fffef2;
+  text-align: center;
+  border-radius: 1em;
+}
+
+.inputFrame {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border: solid transparent;
+  border-width: 21px 30px;
+  border-image: url("/ui/conversation/input-frame.svg") 25% 10% fill / 18px 38px stretch;
+  padding: 0;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  max-height: min(6.6em, 21dvh);
+  padding: 0;
+  resize: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 1em);
   opacity: 1;
 }
+
+.inputFrame button {
+  flex: 0 0 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #7275a6 53%, transparent 55%);
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.inputFrame button:disabled { opacity: .55; cursor: default; }
+.waiting { margin-top: 2dvh; }
+@media (prefers-reduced-motion: no-preference) {
+  .waiting { animation: breathe 1s ease-in-out infinite alternate; }
+}
+@keyframes breathe { to { opacity: .65; } }
 
 .input::placeholder {
   color: #67688d;
@@ -115,4 +164,17 @@
   height: 100%;
   z-index: -1;
   pointer-events: none;
+}
+
+.bubble a {
+  color: #494b91;
+  text-underline-offset: .2em;
+}
+
+.bubble[data-multiline="true"] {
+  border: solid transparent;
+  border-width: 1.6em 2em;
+  padding: .45em .5em;
+  border-image: url("/bubbles/bubble_8.svg") 38% 30% fill / 2.5em 4em stretch;
+  text-wrap: wrap;
 }

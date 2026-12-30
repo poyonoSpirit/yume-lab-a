@@ -1,2 +1,1 @@
-// Phase 2 の仮登録。ページ遷移は未実装。
-export const contents = [{ title: "What’s New" }] as const;
+export const contents = [{ title: "What’s New", href: "/whats-new" }] as const;

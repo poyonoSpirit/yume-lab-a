@@ -3,7 +3,7 @@ export type ConversationRequest =
   | { kind: "free-text"; text: string };
 
 export type PresetRequest = Extract<ConversationRequest, { kind: "preset" }>;
-export type TableOfContentsItem = { readonly title: string };
+export type TableOfContentsItem = { readonly title: string; readonly href: string };
 
 export type Reply =
   | { role: "poyon"; kind: "text"; text: string }
