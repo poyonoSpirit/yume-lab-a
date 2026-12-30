@@ -16,3 +16,5 @@ coverage/
 Thumbs.db
 Desktop.ini
 next-env.d.ts
+
+/.ssot/

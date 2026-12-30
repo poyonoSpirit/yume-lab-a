@@ -10,4 +10,4 @@
 6. **自由会話（Connect Gemini）**　Gateway と API 境界を実装し、入力制限、通信失敗、秘密の混入防止を検証する。定型会話が独立して動くことを再確認する。
 7. **公開前確認**　生成物を配布し、実行時書き込みなしで表示できること、公開環境で Studio と API に直接アクセスできないことを確認する。
 
-File Search、Guideline による生成、詳細な Provenance 管理、Studio の外部提供は別途レビューする。
+[Sync File Search](application-flows.md) は自由会話の後にローカル CLI として実施する。Character Conversation への接続、Guideline による生成、詳細な Provenance 管理、Studio の外部提供は別途レビューする。

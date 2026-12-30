@@ -5,6 +5,7 @@
 ```text
 yume-lab-a/
 ├── app/
+│   ├── _ssot/  非公開の同期・登録確認 CLI とテスト
 │   ├── layout.tsx  ルートで通常ページとoverlayスロットを合成し、会話状態の共有範囲を定める
 │   ├── page.tsx  星空と会話パネルを組み立てる
 │   ├── globals.css  全画面の基準寸法と共通スタイル
@@ -31,6 +32,7 @@ yume-lab-a/
 │   ├── content/
 │   │   └── Content.ts  公開コンテンツの識別子と表示項目
 │   └── ssot/
+│       ├── FileSearch.ts  正本ページ・同期状態・差分型
 │       ├── SSOTDocument.ts  技術非依存の正本文書
 │       └── Provenance.ts  生成元と生成結果の対応関係
 ├── application/
@@ -50,22 +52,28 @@ yume-lab-a/
 │   │       └── ContentRepository.ts  公開データの読み取り契約
 │   └── ssot/
 │       ├── use-cases/
+│       │   ├── inspectFileSearch.ts  登録文書の照合とカテゴリ集計
+│       │   ├── syncFileSearch.ts  Markdown変換・同期計画・実行
 │       │   ├── getSSOTDocument.ts  識別子で正本を取得
 │       │   └── generateContentData.ts  公開可否の確認、公開項目への変換、由来の記録と出力を統括
 │       └── ports/
+│           ├── FileSearch.ts  検索索引と状態保存の契約
 │           ├── SSOTRepository.ts  正本取得の契約
 │           └── GeneratedDataWriter.ts  派生データ出力の契約
 ├── infrastructure/
 │   ├── notion/
 │   │   ├── notionClient.ts  サーバーからNotionに接続
-│   │   ├── NotionSSOTRepository.ts  SSOTRepositoryを実装し文書を取得
+│   │   ├── NotionSSOTRepository.ts  公開ルートのページを再帰取得
 │   │   ├── NotionContentRepository.ts  公開専用ページの読み取り契約を実装
 │   │   └── notionMapper.ts  本文BlockをContentへ変換
 │   ├── gemini/
+│   │   ├── conversationSearch.ts  会話用の検索設定・取得本文との照合
 │   │   ├── geminiClient.ts  サーバーからGeminiに接続
 │   │   ├── GeminiConversationGateway.ts  ConversationGatewayを実装し入出力を相互変換
-│   │   └── geminiFileSearch.ts  将来のStore管理と検索結果の変換
+│   │   └── geminiFileSearch.ts  Store管理・登録・索引確認・削除・検索検証
 │   └── persistence/
+│       ├── localSyncState.ts  .ssot/ の状態保存と排他
+│       ├── syncRequest.ts  外部通信の再試行とエラー制限
 │       ├── GeneratedContentRepository.ts  ContentRepositoryを実装し公開用生成物を読む
 │       └── LocalGeneratedDataWriter.ts  GeneratedDataWriterを実装しローカル開発時のみ出力
 ├── presentation/

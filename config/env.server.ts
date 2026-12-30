@@ -15,5 +15,9 @@ export function geminiSettings() {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim();
   if (!apiKey || !model) return null;
-  return { apiKey, model };
+  const store = process.env.GEMINI_FILE_SEARCH_STORE_NAME?.trim() ?? "";
+  const root = process.env.NOTION_SEMANTIC_SSOT_PAGE_ID?.replaceAll("-", "").toLowerCase() ?? "";
+  if (store && !/^fileSearchStores\/[a-z0-9-]+$/.test(store)) return null;
+  if (!store && !/^[a-f0-9]{32}$/.test(root)) return null;
+  return { apiKey, model, store, root };
 }

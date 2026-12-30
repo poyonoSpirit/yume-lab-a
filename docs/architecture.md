@@ -9,6 +9,8 @@ Next.js App Router と TypeScript を想定する。React と CSS Modules で星
 ```mermaid
 flowchart TD
   A[App / Routing] --> P[Presentation]
+  CLI[App / ローカル同期] --> U
+  CLI -->|組み立て| I
   A --> U[Application / Use Cases]
   A -->|サーバーで組み立て| I[Infrastructure]
   P -->|公開契約| U
@@ -24,7 +26,7 @@ flowchart TD
   H -->|注入| I
   S[Public / 画像] -.-> P
   I -.-> N[Notion]
-  I -.-> G[Gemini / 将来 File Search]
+  I -.-> G[Gemini / File Search]
   I -.->|開発時に生成| F[Data / 公開用派生物]
   F -.->|公開時に読み取り| I
 ```

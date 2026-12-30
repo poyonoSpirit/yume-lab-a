@@ -1,10 +1,19 @@
 import "server-only";
 import { ApiError, GoogleGenAI, type Content } from "@google/genai";
 import { geminiSettings } from "@/config/env.server";
+import { load } from "../persistence/localSyncState";
+import { conversationConfig, readAnswer } from "./conversationSearch";
 
 export async function generateText(contents: Content[]) {
   const settings = geminiSettings();
   if (!settings) return { error: "unavailable" } as const;
+  let store = settings.store;
+  try {
+    if (!store) store = load(settings.root, "").store;
+  } catch {
+    return { error: "unavailable" } as const;
+  }
+  if (!store) return { error: "unavailable" } as const;
   const signal = AbortSignal.timeout(30_000);
   try {
     const client = new GoogleGenAI({
@@ -15,15 +24,23 @@ export async function generateText(contents: Content[]) {
     const response = await client.models.generateContent({
       model: settings.model,
       contents,
-      config: { maxOutputTokens: 1024, abortSignal: signal },
+      config: conversationConfig(store, signal),
     });
     const text = response.text?.trim();
-    if (text) return { text } as const;
+    if (text) {
+      const { text: answer, ...stats } = readAnswer(text, response.candidates?.[0]?.groundingMetadata);
+      if (process.env.NODE_ENV === "development") {
+        console.info("[conversation:file-search]", JSON.stringify(stats));
+      }
+      if (![settings.apiKey, store, settings.root].some(value => value && answer.includes(value))) {
+        return { text: answer } as const;
+      }
+    }
   } catch (error) {
     if (signal.aborted) return { error: "timeout" } as const;
     if (error instanceof ApiError) {
       if (error.status === 429) return { error: "limited" } as const;
-      if ([400, 401, 403].includes(error.status)) return { error: "unavailable" } as const;
+      if ([400, 401, 403, 404].includes(error.status)) return { error: "unavailable" } as const;
     }
   }
   return { error: "failed" } as const;
