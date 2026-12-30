@@ -13,6 +13,7 @@ type Settings = {
 };
 
 export const ConversationContext = createContext<(Settings & {
+  ready: boolean;
   startRequest: () => Turn[] | null;
   finishRequest: (turn?: Turn) => void;
   pending: boolean;
@@ -22,10 +23,10 @@ export const ConversationContext = createContext<(Settings & {
 
 export default function ConversationProvider({
   children, greeting, preset, contents,
-}: Settings & { children: ReactNode; greeting: string }) {
+}: Settings & { children: ReactNode; greeting?: string }) {
   const session = useRef<{ turns: Turn[]; busy: boolean }>({ turns: [], busy: false });
   const [pending, setPending] = useState(false);
-  const [history, setHistory] = useState(() => startConversation(greeting));
+  const [history, setHistory] = useState(() => startConversation(greeting ?? "会話の人格設定が未同期です。"));
 
   function startRequest() {
     if (session.current.busy) return null;
@@ -41,7 +42,7 @@ export default function ConversationProvider({
   }
 
   return (
-    <ConversationContext.Provider value={{ startRequest, finishRequest, pending, history, setHistory, preset, contents }}>
+    <ConversationContext.Provider value={{ ready: !!greeting, startRequest, finishRequest, pending, history, setHistory, preset, contents }}>
       {children}
     </ConversationContext.Provider>
   );

@@ -18,3 +18,6 @@ Desktop.ini
 next-env.d.ts
 
 /.ssot/
+
+/data/generated/persona
+/data/generated/persona-*

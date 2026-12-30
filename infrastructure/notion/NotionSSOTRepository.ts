@@ -22,6 +22,16 @@ function rich(values: Rich[], links = true) {
 
 export async function readSSOT(root: string, token: string, version: string): Promise<Snapshot> {
   const snapshot: Snapshot = { pages: [], warnings: [] };
+  const { found } = await readTree(root, token, version, snapshot);
+  if (found.size !== categories.length) snapshot.warnings.push("missing category");
+  return snapshot;
+}
+
+export async function readPersonaBlocks(root: string, token: string, version: string) {
+  return (await readTree(root, token, version)).blocks;
+}
+
+async function readTree(root: string, token: string, version: string, snapshot?: Snapshot) {
   const found = new Set<string>();
   const visited = new Set<string>();
   async function get(path: string) {
@@ -52,9 +62,9 @@ export async function readSSOT(root: string, token: string, version: string): Pr
         const value = block[type];
         if (type === "child_page") {
           const name = value.title;
-          if (!category && !categories.includes(name)) continue;
-          if (!category && found.has(name)) throw Error("duplicate category");
-          if (!category) found.add(name);
+          if (snapshot && !category && !categories.includes(name)) continue;
+          if (snapshot && !category && found.has(name)) throw Error("duplicate category");
+          if (snapshot && !category) found.add(name);
           const page = await get("pages/" + id);
           const title = rich(page.properties.title.title, false);
           if (idOf(page.id) !== id || page.in_trash || page.archived || !title || title !== name ||
@@ -62,11 +72,16 @@ export async function readSSOT(root: string, token: string, version: string): Pr
             idOf(page.parent.page_id ?? page.parent.block_id) !== parent) throw Error("invalid page");
           const scope = category || name;
           const content = await children(id, scope, depth + 1);
+          if (!snapshot) {
+            blocks.push({ type, text: title, children: content });
+            continue;
+          }
           snapshot.pages.push({ id, title, category: scope, url: page.url,
             edited: page.last_edited_time, blocks: content });
-        } else if (!category) {
+        } else if (snapshot && !category) {
           if (nested || type === "child_database") snapshot.warnings.push("root " + type);
         } else if (!supported.has(type)) {
+          if (!snapshot) throw Error("unsupported persona block");
           snapshot.warnings.push(id + " unsupported " + type);
         } else {
           let text = "";
@@ -88,7 +103,5 @@ export async function readSSOT(root: string, token: string, version: string): Pr
       cursors.add(cursor);
     }
   }
-  await children(idOf(root));
-  if (found.size !== categories.length) snapshot.warnings.push("missing category");
-  return snapshot;
+  return { blocks: await children(idOf(root)), found };
 }

@@ -31,7 +31,19 @@ npm run build
 npm start
 ```
 
+### Persona の同期
+
+Node.js 24 以上を推奨。Notion 連携に Persona SSOT と子ページの読み取りを許可し、.env.local に NOTION_API_TOKEN、NOTION_API_VERSION、NOTION_PERSONA_SSOT_PAGE_ID を設定する。Initial Greeting 配下は全文が公開されるため、公開可否と AI 応答・誤りの可能性の説明を確認する。
+
+```sh
+npm run persona:sync
+```
+
+更新時は Notion のみを編集して再実行し、ホームを再読み込みする。初回未同期時は設定不足を表示し自由会話を停止する。生成物は Git 管理外。公開用にはシンボリックリンクを扱える非公開ビルド環境で上記変数を設定し、同じ作業ディレクトリで `npm run persona:sync && npm run build` を実行して再デプロイする。ホームの挨拶は静的生成される。サーバー配布時は Next.js のトレースに含まれるリンクと実体を保持する。[同期経路](docs/application-flows.md#persona-同期)を参照。
+
 ### ローカルの自由会話
+
+先に [Persona の同期](#persona-の同期)を実行する。
 
 .env.local に GEMINI_API_KEY と GEMINI_MODEL を設定する（モデル例は .env.example）。会話の File Search には GEMINI_FILE_SEARCH_STORE_NAME を指定する。未指定時は NOTION_SEMANTIC_SSOT_PAGE_ID と一致する .ssot/state.json の Store を使う。Store を解決できない場合は自由会話を停止する。起動中に依存を追加した場合は開発サーバーを再起動し、npm run dev が案内する localhost の URL で開く。自由入力と[直近の会話](docs/application-flows.md#5-ユーザー入力--gemini--会話応答)が Google に送信され、契約に応じて課金される。秘密情報を入力しない。定型目次は設定不要。本番ビルドでは自由入力と会話 API を無効化する。開発サーバーを外部公開しない。
 

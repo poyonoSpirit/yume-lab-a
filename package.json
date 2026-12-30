@@ -12,7 +12,8 @@
     "ssot:sync": "node --env-file-if-exists=.env.local app/_ssot/cli.mts sync",
     "ssot:verify": "node --env-file-if-exists=.env.local app/_ssot/cli.mts verify",
     "ssot:test": "node --test app/_ssot/*.test.mts",
-    "ssot:status": "node --env-file-if-exists=.env.local app/_ssot/status.mts"
+    "ssot:status": "node --env-file-if-exists=.env.local app/_ssot/status.mts",
+    "persona:sync": "node --env-file-if-exists=.env.local app/_ssot/persona.mts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

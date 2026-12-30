@@ -1,13 +1,15 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { inputLimit } from "@/application/conversation/use-cases/respondToUser";
 import styles from "./Conversation.module.css";
 
-const enabled = process.env.NODE_ENV === "development";
+import { ConversationContext } from "./ConversationProvider";
 
 export default function ConversationInput({ pending, send }: {
   pending: boolean;
   send: (value: string) => void;
 }) {
+  const ready = useContext(ConversationContext)?.ready;
+  const enabled = ready && process.env.NODE_ENV === "development";
   const [value, setValue] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
   const submitted = useRef(false);
@@ -41,7 +43,7 @@ export default function ConversationInput({ pending, send }: {
       <div className={styles.inputFrame}>
         <textarea ref={field} rows={1} className={styles.input} disabled={!enabled}
           aria-label="自由入力" aria-invalid={tooLong} value={value}
-          placeholder={enabled ? "ぽよんツインに話しかけてみてね" : "自由入力は準備中です"}
+          placeholder={enabled ? "気軽に話しかけてみてね" : "自由入力は準備中です"}
           onChange={event => { submitted.current = false; setValue(event.target.value); }}
           onCompositionStart={() => { composing.current = true; }}
           onCompositionEnd={() => { composing.current = false; }}

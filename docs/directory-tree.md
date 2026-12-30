@@ -53,7 +53,9 @@ yume-lab-a/
 │   └── ssot/
 │       ├── use-cases/
 │       │   ├── inspectFileSearch.ts  登録文書の照合とカテゴリ集計
-│       │   ├── syncFileSearch.ts  Markdown変換・同期計画・実行
+│       │   ├── markdown.ts  Notion ブロックの共通変換
+│       │   ├── generatePersona.ts  人格項目の分離・検証・生成
+│       │   ├── syncFileSearch.ts  同期計画・実行
 │       │   ├── getSSOTDocument.ts  識別子で正本を取得
 │       │   └── generateContentData.ts  公開可否の確認、公開項目への変換、由来の記録と出力を統括
 │       └── ports/
@@ -72,6 +74,7 @@ yume-lab-a/
 │   │   ├── GeminiConversationGateway.ts  ConversationGatewayを実装し入出力を相互変換
 │   │   └── geminiFileSearch.ts  Store管理・登録・索引確認・削除・検索検証
 │   └── persistence/
+│       ├── persona.ts  人格ファイルの保存・切り替え・読み込み
 │       ├── localSyncState.ts  .ssot/ の状態保存と排他
 │       ├── syncRequest.ts  外部通信の再試行とエラー制限
 │       ├── GeneratedContentRepository.ts  ContentRepositoryを実装し公開用生成物を読む
@@ -112,6 +115,7 @@ yume-lab-a/
 │   └── env.server.ts  サーバー環境変数の読み取りと検証
 ├── data/
 │   └── generated/
+│       ├── persona/  現行の非公開生成物へのリンク
 │       └── content/
 ├── public/
 │   ├── scenes/

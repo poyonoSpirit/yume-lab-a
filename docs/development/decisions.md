@@ -39,3 +39,7 @@
 ## 2026-12-31 Connect File Search 承認分
 
 - D18（決定） D08・D17 の専用 Store を既存の自由会話で使い、公開資料から回答できるようにする。誤った断定と内部情報の公開を抑えるため[取得根拠の照合](../application-flows.md)をサーバーに限定し、UI・定型経路とローカル開発限定の境界は維持する。
+
+## 2026-12-31 Sync Persona・Define Persona 承認分
+
+- D19（決定）人格を毎回適用し、公開範囲を初回挨拶に限定するため、Notion Persona SSOT を[専用 CLI で同期](../application-flows.md#persona-同期)する。D17 の検索対象と分離し、D18 の根拠照合と開発限定の境界を維持する。

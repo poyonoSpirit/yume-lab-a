@@ -22,7 +22,7 @@ export default function ConversationBubble({ message }: { message: Message }) {
         viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
         <image href={`/bubbles/bubble_${number}.svg`} width={width} height={height} />
       </svg>}
-      <span className={styles.speaker}>{message.role === "user" ? "あなた" : "ぽよんツイン"}：</span>
+      <span className={styles.speaker}>{message.role === "user" ? "あなた" : "AI"}：</span>
       {message.kind === "text" ? message.text : <TableOfContents items={message.items} />}
     </div>
   );

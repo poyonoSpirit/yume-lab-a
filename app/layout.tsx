@@ -3,6 +3,7 @@ import { contents } from "@/config/content.config";
 import ConversationProvider from "@/presentation/conversation/ConversationProvider";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { readPersona } from "@/infrastructure/persistence/persona";
 
 export default function RootLayout({
   children,
@@ -14,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body>
-        <ConversationProvider {...conversation} contents={contents}>
+        <ConversationProvider greeting={readPersona()?.greeting.text} {...conversation} contents={contents}>
           {children}
           {overlay}
         </ConversationProvider>

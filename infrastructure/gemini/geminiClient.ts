@@ -1,4 +1,5 @@
 import "server-only";
+import { readPersona } from "../persistence/persona";
 import { ApiError, GoogleGenAI, type Content } from "@google/genai";
 import { geminiSettings } from "@/config/env.server";
 import { load } from "../persistence/localSyncState";
@@ -6,7 +7,8 @@ import { conversationConfig, readAnswer } from "./conversationSearch";
 
 export async function generateText(contents: Content[]) {
   const settings = geminiSettings();
-  if (!settings) return { error: "unavailable" } as const;
+  const persona = readPersona();
+  if (!settings || !persona) return { error: "unavailable" } as const;
   let store = settings.store;
   try {
     if (!store) store = load(settings.root, "").store;
@@ -24,7 +26,7 @@ export async function generateText(contents: Content[]) {
     const response = await client.models.generateContent({
       model: settings.model,
       contents,
-      config: conversationConfig(store, signal),
+      config: conversationConfig(store, signal, persona.system),
     });
     const text = response.text?.trim();
     if (text) {
@@ -32,7 +34,8 @@ export async function generateText(contents: Content[]) {
       if (process.env.NODE_ENV === "development") {
         console.info("[conversation:file-search]", JSON.stringify(stats));
       }
-      if (![settings.apiKey, store, settings.root].some(value => value && answer.includes(value))) {
+      if (!persona.system.split("\n").some(line => line.length >= 32 && answer.includes(line)) &&
+          ![settings.apiKey, store, settings.root].some(value => value && answer.includes(value))) {
         return { text: answer } as const;
       }
     }

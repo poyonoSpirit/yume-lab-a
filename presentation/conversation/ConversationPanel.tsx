@@ -9,7 +9,7 @@ import styles from "./Conversation.module.css";
 export default function ConversationPanel() {
   const { history, label, selectPreset, send, pending } = useConversation();
   return (
-    <section className={styles.panel} aria-label="ぽよんツインとの会話">
+    <section className={styles.panel} aria-label="AIとの会話">
       <ConversationHistory pending={pending} history={history} />
       <div className={styles.controls}>
         <PresetMenu disabled={pending} label={label} onSelect={selectPreset} />

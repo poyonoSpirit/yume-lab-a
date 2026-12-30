@@ -9,7 +9,7 @@ export default function PoyonTwin() {
       src={sceneImages.poyon}
       width={1440}
       height={2560}
-      alt="星空に浮かぶ三日月の上で横になるぽよんツイン"
+      alt="星空に浮かぶ三日月の上で横になる人物"
       unoptimized
       loading="eager"
     />

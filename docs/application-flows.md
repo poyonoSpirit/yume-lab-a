@@ -39,3 +39,9 @@ ConversationInput → useConversation → /api/conversation → respondToUser �
 検索確認では指定 Store のみを使い、取得テキストのある groundingChunks を数える。自由会話でもサーバー側の GeminiConversationGateway から同じ Store を参照する。定型処理は対象外。内部 ID・URL・生の検索結果は公開経路に返さない。
 
 自由会話ではリクエストごとに File Search ツールに専用 Store を1件指定する。会話から同期・作成は行わない。資料に関する回答は groundingSupports の segment.text が回答本文に存在し、参照先の groundingChunks に retrievedContext.text がある箇所だけを返す。対応情報が使えない場合は各行が取得本文に含まれる抜粋だけを許可する。取得なし・不一致・不明のときは確認できなかった旨を返す。雑談等の分類はモデルに委ねる。開発時の[検証方法](../README.md#ローカルの自由会話)を参照。API エラー時は既存の公開用エラーを使い、検索なしの再生成は行わない。
+
+## Persona 同期
+
+[手動 CLI](../README.md#persona-の同期) が専用ルートから子ページ・入れ子・ページ送りを読み、番号付きページ名または見出しで6項目を識別する。取得失敗、未対応ブロック、欠落・空・重複で停止する。先頭5項目を規定順で system.md に、Initial Greeting をテキスト Reply として greeting.json に出力する。別世代に書いて両方を読み戻し、同一ファイルシステム上の persona リンクを rename で置換する。読み取りは実体を一度だけ解決する。読み取り中の旧世代を保護するため自動削除しない。
+
+RootLayout は公開挨拶だけを Provider の初期値に渡す。通常会話ではサーバーが人格と応答制約を systemInstruction に設定する。検索ツールは従来の Semantic 専用 Store を使い、会話履歴と入力は contents で送る。名乗り・AI の説明・人格変更拒否は雑談と同じ形式を使用し、事実回答には従来の根拠照合を適用する。

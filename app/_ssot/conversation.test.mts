@@ -10,7 +10,8 @@ const metadata = {
 test("conversation targets only the configured store with the existing limits", () => {
   const store = "fileSearchStores/test";
   const signal = new AbortController().signal;
-  const config = conversationConfig(store, signal);
+  const config = conversationConfig(store, signal, "TEST_PERSONA");
+  assert.match(String(config.systemInstruction), /^TEST_PERSONA[\s\S]*file_search/);
   assert.deepEqual(config.tools, [{ fileSearch: { fileSearchStoreNames: [store] } }]);
   assert.equal(config.abortSignal, signal);
   assert.equal(config.maxOutputTokens, 1024);
