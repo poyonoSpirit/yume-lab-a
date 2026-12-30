@@ -1,0 +1,118 @@
+.panel {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  color: #41426c;
+  font: 500 clamp(15px, 1.3vw, 19px)/1.65 "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+}
+
+.history {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  padding: max(4dvh, env(safe-area-inset-top)) max(4vw, (100vw - 1320px) / 2) 2dvh;
+}
+
+.bubble {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(84vw, 24em);
+  padding: 1.8em 2.2em;
+  position: relative;
+  isolation: isolate;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-break: strict;
+  text-wrap: balance;
+}
+
+.bubble + .bubble {
+  margin-top: clamp(10px, 3dvh, 36px);
+}
+
+.bubble[data-role="user"] {
+  margin-left: auto;
+  padding: 1.65em 2.4em;
+}
+
+.bubble ul {
+  margin: .25em 0 0;
+  padding-left: 1.3em;
+}
+
+.speaker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.controls {
+  display: grid;
+  gap: 1dvh;
+  width: min(90vw, 44em);
+  margin: 0 auto;
+  padding: 1dvh 0 max(4dvh, env(safe-area-inset-bottom));
+}
+
+.preset, .input {
+  box-sizing: border-box;
+  border: 1.5px solid #7375a6;
+  border-radius: 18% 15% 13% 20% / 55% 68% 34% 43%;
+  font: inherit;
+  background: #edecffeb;
+  text-align: center;
+  min-height: 44px;
+}
+
+.preset {
+  justify-self: start;
+  padding: .35em 1.8em;
+  color: inherit;
+  cursor: pointer;
+}
+
+.preset:hover {
+  background: #fff;
+}
+
+.preset:active {
+  transform: translateY(2px);
+}
+
+.input {
+  width: min(100%, 30em);
+  justify-self: center;
+  padding: .55em 1em;
+  opacity: 1;
+}
+
+.input::placeholder {
+  color: #67688d;
+}
+
+@media (max-height: 480px) {
+  .controls { padding-bottom: max(1dvh, env(safe-area-inset-bottom)); }
+  .bubble { padding-block: 1.4em; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble { animation: appear 240ms ease-out; }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
