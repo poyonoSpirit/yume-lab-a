@@ -1,6 +1,6 @@
 # 構成と予定責務
 
-初期化時点の実ツリー。TS・TSX・CSSはすべて空。右側は今後の担当を示す。
+実行基盤導入後の構成。app/ のページと API は動作確認用の最小限の定義のみ。右側には将来の責務も含む。自動生成される node_modules/、.next/、next-env.d.ts は省略する。
 
 ```text
 yume-lab-a/
@@ -112,12 +112,24 @@ yume-lab-a/
 │   └── contents/
 │       └── whats-new/
 ├── docs/
+│   ├── design/
+│   │   ├── ui-design.md  構図と初期範囲
+│   │   ├── interaction-design.md  操作と期待結果
+│   │   └── mockups/  開発者提供の参考画像
+│   ├── development/
+│   │   ├── current-state.md  進捗と次の作業
+│   │   └── decisions.md  設計判断と理由
 │   ├── architecture.md  全体構成と設計意図
 │   ├── directory-tree.md  現在の構成と担当一覧
 │   ├── dependency-rules.md  依存方向と実行境界
 │   ├── application-flows.md  操作から結果までの経路
 │   ├── asset-manifest.md  素材の配置台帳
 │   └── implementation-plan.md  レビュー後の作業順と確認項目
+├── package.json  依存関係と npm スクリプト
+├── package-lock.json  インストールするバージョンの固定
+├── next.config.ts  Next.js の設定
+├── tsconfig.json  TypeScript とパスエイリアスの設定
+├── eslint.config.mjs  Next.js と TypeScript の静的解析
 ├── AGENTS.md  AIエージェントの作業規約
 ├── README.md  開発者向け入口
 ├── .env.example  環境変数の記入ひな形

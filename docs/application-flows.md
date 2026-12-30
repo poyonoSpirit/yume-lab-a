@@ -4,13 +4,11 @@
 
 ## 1. 定型バブル → 目次
 
-入力欄上部に「目次を表示して」を常設する。クリックすると useConversation が定型IDを respondToPreset に渡す。getTableOfContents が content.config の公開登録情報から What’s New だけを返す。履歴末尾に目次を追加し TableOfContents でリンクを描画する。Gemini 通信は発生しない。自由入力で同じ文を送った場合の扱いは未確定。
+[操作仕様](design/interaction-design.md)に対応する内部経路を示す。useConversation が定型IDを respondToPreset に渡す。getTableOfContents が content.config の公開登録情報から目次を構成し、TableOfContents で描画する。自由入力で同じ文を送った場合の扱いは未確定。
 
 ## 2. What’s New → Page Overlay
 
-会話から /whats-new へ内部遷移すると @overlay/(.)whats-new が通常画面の上に PageOverlay を開く。星空をぼかし、中央に WhatsNewBoard を表示する。getWhatsNew は ContentRepository 経由で生成済みデータを読む。戻る操作と閉じるボタンで直前の会話に復帰し、履歴とスクロール位置の保持を目指す。
-
-直接アクセス・再読み込みは app/whats-new/page.tsx で同じ掲示板と星空を描画する。直前の会話が保証できないため閉じるボタンは / へ遷移する案。ブラウザの戻る操作は履歴に従う。再読み込み後の会話復元と生成物欠落時の表示は未確定。
+内部遷移は @overlay/(.)whats-new が捕捉して PageOverlay に、直接アクセスと再読み込みは app/whats-new/page.tsx に振り分ける。両方で WhatsNewBoard を共用し、getWhatsNew が ContentRepository 経由で生成済みデータを読む。生成物欠落時の表示は未確定。
 
 ## 3. Studio → Notion SSOT
 
@@ -22,7 +20,7 @@
 
 ## 5. ユーザー入力 → Gemini → 会話応答
 
-ConversationInput → useConversation → /api/conversation → respondToUser → ConversationGateway → GeminiConversationGateway → geminiClient → Gemini API。サーバーで応答を内部形式に直し、表示用の発言を返す。履歴は縦に伸ばし、過去ログを読む間は位置を保持する。モデル、履歴の送信範囲と保存期間、ストリーミング、利用制限、失敗時の再送方法は未確定。
+ConversationInput → useConversation → /api/conversation → respondToUser → ConversationGateway → GeminiConversationGateway → geminiClient → Gemini API。サーバーで応答を内部形式に直し、表示用の発言を返す。モデル、履歴の送信範囲と保存期間、ストリーミング、利用制限、失敗時の再送方法は未確定。
 
 ## 6. Gemini File Search（将来案）
 
