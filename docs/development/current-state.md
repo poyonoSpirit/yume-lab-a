@@ -1,32 +1,35 @@
 # 開発状況
 
-2026-12-30 の作業ツリーを確認。実行基盤まで承認済み。アプリ固有の実装はレビュー・着手承認待ち。
+2026-12-30 の作業ツリーを確認。今回の承認範囲は静的トップの Scene 表示まで。
 
 ## 完了
 
 - レイヤー別の構成、設計資料、セッション引き継ぎ手順を整備。
 - Next.js の実行基盤、npm スクリプト、TypeScript、ESLint、ルート Layout と overlay スロットを確認。next.config.ts は agentRules と experimental.agentUpgrade を無効化し、AGENTS.md を手動管理する設定。
-- 以前の実装計画には lint・本番ビルド成功と、開発・本番サーバーでトップ 200、Studio と専用 API 404 の記録がある。今回は静的調査のみで再実行していない。
+- [素材15点](../asset-manifest.md)と完成モック2点、実行基盤は Git 管理済み。開始時の main は origin/main を追跡し、作業ツリーはクリーン。
+- 星空・雲・月に乗ったぽよんを独立して配置。[画面設計](../design/ui-design.md)に暫定値を記録。
 
-## 実装中
+## 検証（2026-12-30）
 
-進行中と確認できる機能はない。以下は現在のコードの状態。
+- npm run lint・npm run build 成功。トップは静的生成。
+- 本番サーバーで / は 200、/studio は 404、下記両 API は GET・POST とも 404。
+- Chrome で 1440×810、844×390、390×844、768×1024 を撮影し、星空の切替と構図を確認。横長は月を拡大後に再確認。実機は未確認。
+
+## 経路の現状
 
 |経路|現状|
 |---|---|
-|/|タイトル「Yume Lab A」のみ|
+|/|静的な星空・月とぽよん・雲|
 |/whats-new と対応する overlay|どちらも null を返す|
 |/studio|Layout とページが notFound を呼ぶ|
 |/api/conversation と /api/studio/ssot|GET・POST ともに 404|
 
 ## 未実装
 
-星空・会話 UI、履歴保持、目次、掲示板と復帰操作、Studio の参照・認証認可、Notion 連携、公開用データ生成、Gemini 会話と検索。app 以外の各層の実装ファイルは空。
+会話 UI、履歴保持、目次、掲示板と復帰操作、Studio の参照・認証認可、Notion 連携、公開用データ生成、Gemini 会話と検索。
 
 ## 未解決の問題
 
-- 調査時の main は origin/main を追跡。基盤の変更が未コミットで、package.json、ロックファイル、Next.js・TypeScript・ESLint 設定が未追跡。別のチェックアウトでは同じ状態を再現できない可能性がある。
-- public の素材15点、docs/design/mockups の参考画像、公開用 JSON は未配置。添付画像の観察は[画面設計](../design/ui-design.md)に記録。
 - 実行基盤の存在だけでは画面遷移の成立を確認できない。特に overlay 解除と会話保持は今後の検証対象。
 
 ## 未確定の仕様
@@ -36,4 +39,4 @@
 
 ## 次の作業
 
-[実装計画](../implementation-plan.md)に沿って設計をレビューし、承認後は実素材を確認して PC・Mobile の Scene 表示から着手する。各実装タスク完了時に確認日、完了範囲、検証結果、残課題と次の作業を更新する。
+[実装計画](../implementation-plan.md)に沿って、承認後に会話 UI と定型目次（What’s New のみ）に着手する。バブル SVG の外部参照・スクリプトと、会話追加後の月・雲との重なりを確認する。

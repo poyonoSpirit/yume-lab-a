@@ -6,7 +6,7 @@
 
 ## 完成イメージ
 
-[Mobile・PC の構図と初期範囲](docs/design/ui-design.md)を参照。開発者による画像配置後にここに掲載する。
+[Mobile・PC の構図と初期範囲](docs/design/ui-design.md)を参照。会話 UI を含む完成モックは [Mobile](docs/design/mockups/home-mobile.png)・[PC](docs/design/mockups/home-pc.png) を参照。
 
 ## 技術と構成
 

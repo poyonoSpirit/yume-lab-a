@@ -1,3 +1,7 @@
+import Scene from "@/presentation/scene/Scene";
+
+export const metadata = { title: "Yume Lab A" };
+
 export default function Home() {
-  return <main>Yume Lab A</main>;
+  return <main><Scene /></main>;
 }
