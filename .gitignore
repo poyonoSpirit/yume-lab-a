@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.vercel/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+.envrc
+!.env.example
+*.pem
+*.key
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
