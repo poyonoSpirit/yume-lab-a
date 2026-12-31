@@ -11,7 +11,7 @@ export async function generateText(contents: Content[]) {
   if (!settings || !persona) return { error: "unavailable" } as const;
   let store = settings.store;
   try {
-    if (!store) store = load(settings.root, "").store;
+    if (process.env.NODE_ENV === "development" && !store) store = load(settings.root, "").store;
   } catch {
     return { error: "unavailable" } as const;
   }

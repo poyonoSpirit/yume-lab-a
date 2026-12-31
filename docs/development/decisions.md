@@ -43,3 +43,7 @@
 ## 2026-12-31 Sync Persona・Define Persona 承認分
 
 - D19（決定）人格を毎回適用し、公開範囲を初回挨拶に限定するため、Notion Persona SSOT を[専用 CLI で同期](../application-flows.md#persona-同期)する。D17 の検索対象と分離し、D18 の根拠照合と開発限定の境界を維持する。
+
+## 2026-12-31 Production Conversation Phase 1・2 承認分
+
+- D20（決定）D19 の正本をデプロイごとに反映するため Vercel ビルドで同期と配布検査を必須化。D18 の Store は開発環境以外で環境変数を必須とし、管理端末の状態を配布から除外する。[公開制御案](../architecture.md#production-conversation)は承認待ち。開発限定の境界は維持する。

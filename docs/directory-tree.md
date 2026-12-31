@@ -4,8 +4,9 @@
 
 ```text
 yume-lab-a/
+├── vercel.json  Persona 同期・ビルド・配布検査の順序
 ├── app/
-│   ├── _ssot/  非公開の同期・登録確認 CLI とテスト
+│   ├── _ssot/  非公開の同期・登録確認 CLI・配布検査・テスト
 │   ├── layout.tsx  ルートで通常ページとoverlayスロットを合成し、会話状態の共有範囲を定める
 │   ├── page.tsx  星空と会話パネルを組み立てる
 │   ├── globals.css  全画面の基準寸法と共通スタイル

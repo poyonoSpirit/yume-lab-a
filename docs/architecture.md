@@ -42,3 +42,17 @@ App が経路、レイアウト、HTTP 境界と具体実装の選択を担う�
 Studio は同一プロジェクト内の開発者向け機能。Notion で文章を更新し、開発環境で公開承認済みの項目だけを抽出する。What’s New は[公開専用ページの直接取得](application-flows.md)を使用する。その他の公開ページは生成済みデータを使用する計画。生成元ID、版、生成日時と出力の対応は非公開で管理する案。保存先は未決。Vercel の実行時にローカルファイルの永続化を求めない。
 
 [ファイル別の担当](directory-tree.md)・[依存規則](dependency-rules.md)・[操作別の流れ](application-flows.md)
+
+## Production Conversation
+
+[運用手順](../README.md#production-conversation)に従い、Vercel のビルドで既存の [Persona 同期](application-flows.md#persona-同期)を実行する。RootLayout からブラウザへ渡すのは挨拶本文のみ。system.md はサーバーで読み、会話時に Gemini へ送る。会話用 Store は Config が process.env から解決し、Infrastructure が既存 Store を指定する。開発時のみローカル状態で補完できる。同期 CLI は引き続き管理端末で動かす。
+
+### Phase 3 提案（未承認・未実装）
+
+- App の POST で明示的な true のみ許可し、Preview は停止。Origin 欠落・不一致は拒否する。直接クライアントは偽装できるため、すべての POST に同じ制限を適用する。
+- [Vercel の送信元情報](https://vercel.com/docs/headers/request-headers)を直接受ける構成で、正規化した IPv4 または IPv6 /64 をサーバー秘密鍵で HMAC 化する。生 IP・本文は保存しない。共有回線では枠を共有し、回線変更で回避可能。本人単位の保証には別途ログインが必要。
+- Config に入力2,000文字、履歴6往復、出力1,024トークン、30秒を集約。Application が入力検証後、Gemini 呼び出し前に Port 経由で枠を確保する。Infrastructure は全インスタンス共通の永続化された Upstash Redis 1台を使用。追い出し無効、同一環境の全デプロイでキーを共有する。
+- Lua 1回で直近60秒の利用者別3件、利用者別日次10件、全体日次50件・月次500件を一括判定し、許可時だけ全枠を記録。時刻は Redis 基準、日月は日本時間の暦で区切る。60秒窓は一意の要求 ID 付きソート済みセットを使い、各キーに期限を設定する。超過は429、識別不能・障害・結果不明は503で Gemini を呼ばない。自動再試行と失敗時の返却は行わない。
+- [Redis 料金](https://upstash.com/pricing/redis)は無料枠月50万コマンド、従量制は10万コマンドあたり0.20米ドル。拒否処理も消費する。無料枠を候補とし、契約・作成は別途承認。Vercel の実行・転送費も残る。
+- [Gemini File Search](https://ai.google.dev/gemini-api/docs/file-search#pricing)の索引更新、入力（人格・履歴・検索結果を含む）、出力・モデル別の思考トークン、タイムアウト後の処理や利用者の再送で金額は変動する。文字数と回数では金額を保証できない。利用量監視と予算通知を併用する。
+- Phase 4 はモックで無効時・異常時・直接 POST・複数プロセスの境界競合・日月切替を検証し、隔離環境で配布内容、応答からの人格抽出耐性、PC・Mobile 表示を確認する。既存の文字列照合には言い換えや部分引用を防ぎ切れないリスクがある。

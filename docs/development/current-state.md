@@ -1,6 +1,12 @@
 # 開発状況
 
-2026-12-31 Sync Persona・Define Persona まで承認・実装済み。自由会話はローカル開発限定。
+2026-12-31 Production Conversation Phase 1・2 実装済み。自由会話はローカル開発限定。
+
+## Production Conversation の検証（2026-12-31）
+
+- [ビルドと運用](../../README.md#production-conversation)を追加。Notion 取得失敗で後続停止を確認。ネットワーク許可後に実同期6項目、ローカル本番ビルド、トレース検査を個別に実施。リンクと現世代2ファイルあり、会話関数からローカル状態を除外。HTML に挨拶全文あり。配信対象50件に両キー・Store 名・Notion ID・人格本文の32文字以上の行の一致なし。
+- 既存テスト14件、lint、型検査成功。環境設定4ケースと既存 Store メタデータの一致を確認。生成・再登録なし。本番相当の直接 POST と system.md 取得は404。
+- 次は [Phase 3 案](../architecture.md#production-conversation)の承認。実 Vercel のパッケージ・実行時読み取り、会話有効時の検索と漏洩耐性、制限・同時実行、PC・Mobile 表示は未検証。手動有効化まで本番停止を維持。
 
 ## Sync Persona・Define Persona の検証（2026-12-31）
 

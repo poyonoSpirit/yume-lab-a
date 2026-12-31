@@ -81,3 +81,12 @@ Node.js 22.18 以降の型除去対応版（検証は 25.8.1）でプロジェ�
 |構成|[全体設計](docs/architecture.md)・[ファイル別の責務](docs/directory-tree.md)・[依存と安全境界](docs/dependency-rules.md)|
 |体験|[画面設計](docs/design/ui-design.md)・[操作仕様](docs/design/interaction-design.md)・[素材台帳](docs/asset-manifest.md)|
 |実装|[内部処理フロー](docs/application-flows.md)・[工程と確認項目](docs/implementation-plan.md)|
+
+## Production Conversation
+
+現在はビルドと既存 Store の参照設定まで対応。Production・Preview の自由入力と会話 API は停止中。[構成と承認待ちの制限案](docs/architecture.md#production-conversation)を参照。
+
+- Vercel は Node.js 24 系を想定。[ビルド設定](vercel.json)で Persona 同期、Next.js ビルド、サーバー配布対象の検査を順に実行する。失敗時は公開しない。Preview にも適用されるため、信頼できないブランチには秘密を渡さず、変数がない場合はビルド失敗を許容する。
+- サーバー専用設定は同期用の NOTION_API_TOKEN、NOTION_API_VERSION、NOTION_PERSONA_SSOT_PAGE_ID と What’s New 用の NOTION_WHATS_NEW_PAGE_ID。Persona 更新時は [公開挨拶を確認](#persona-の同期)し、Notion 更新後に再ビルド・再デプロイする。実配布先でも挨拶と関数内のリンク解決を確認する。
+- 会話用は GEMINI_API_KEY、GEMINI_MODEL、GEMINI_FILE_SEARCH_STORE_NAME。既存の専用 Store の完全なリソース名を指定する。更新は管理端末で同じ Store とローカル状態を照合し、公開対象の変更を ssot:sync:dry-run で確認してから ssot:sync、ssot:status の順で実施する。初期化・一括再登録は不要。Store が同じなら再デプロイ不要。
+- Phase 3 実装後の予定手順は、停止状態で共有ストレージと CONVERSATION_ALLOWED_ORIGIN（本番の HTTPS Origin 1件）を設定し、隔離環境で Phase 4 を完了する。安全確認後に利用者自身が Production の CONVERSATION_ENABLED を true にして再デプロイする。停止時は false にして再デプロイし、直接 POST の拒否と旧デプロイ URL のアクセス制限を確認する。現在は変数を設定しても有効にならない。
