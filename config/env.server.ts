@@ -21,3 +21,25 @@ export function geminiSettings() {
   if (!store && (process.env.NODE_ENV !== "development" || !/^[a-f0-9]{32}$/.test(root))) return null;
   return { apiKey, model, store, root };
 }
+
+export function conversationSettings() {
+  if (process.env.CONVERSATION_ENABLED !== "true") return null;
+  const local = process.env.NODE_ENV === "development" && !process.env.VERCEL;
+  if (!local && !(process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production")) return null;
+  const origin = process.env.CONVERSATION_ALLOWED_ORIGIN;
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  const secret = process.env.CONVERSATION_IP_HASH_SECRET;
+  if (!origin || !url || !token || !secret || !/^(?:[\da-f]{2}){32,}$/i.test(secret)) return null;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.origin !== origin || (local
+      ? !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
+      : parsed.protocol !== "https:")) return null;
+    const redis = new URL(url);
+    if (redis.origin !== url || redis.protocol !== "https:" || !redis.hostname.endsWith(".upstash.io")) return null;
+    return { origin, url, token, secret, local };
+  } catch {
+    return null;
+  }
+}

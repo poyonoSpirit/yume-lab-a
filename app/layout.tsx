@@ -1,3 +1,4 @@
+import { conversationSettings } from "@/config/env.server";
 import { conversation } from "@/config/conversation.config";
 import { contents } from "@/config/content.config";
 import ConversationProvider from "@/presentation/conversation/ConversationProvider";
@@ -15,7 +16,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body>
-        <ConversationProvider greeting={readPersona()?.greeting.text} {...conversation} contents={contents}>
+        <ConversationProvider enabled={!!conversationSettings()} greeting={readPersona()?.greeting.text} {...conversation} contents={contents}>
           {children}
           {overlay}
         </ConversationProvider>

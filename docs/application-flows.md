@@ -22,11 +22,13 @@
 
 ## 5. ユーザー入力 → Gemini → 会話応答
 
-ConversationInput → useConversation → /api/conversation → respondToUser → ConversationGateway → GeminiConversationGateway → geminiClient → Gemini API。サーバーで応答を内部形式に直し、表示用の発言を返す。非ストリーミングで、失敗時は自動再送しない。
+ConversationInput → useConversation → /api/conversation → respondToUser → ConversationGuard.reserve → ConversationGateway → GeminiConversationGateway → geminiClient → Gemini API。サーバーで応答を内部形式に直し、表示用の発言を返す。非ストリーミングで、失敗時は自動再送しない。
 
-開発時にループバックの Origin と Host を確認し、POST の JSON を最大64 KiBまで読み込む。本文は text（最大2,000 UTF-16コード単位）と history（user と poyon の組）のみ。Provider は表示履歴とは別に、成功した自由会話を直近6往復、合計12,000 UTF-16コード単位までメモリ内に保持する。古い組から除き、挨拶・目次・失敗・待機表示を含めない。再読み込みで初期化し、サーバーには履歴を保存しない。
+[会話ガード](architecture.md#conversation-guard)の設定が無効なら404。Origin と Host が許可設定と一致しなければ403。POST の JSON を最大64 KiBまで読み込む。本文は text（最大2,000 UTF-16コード単位）と history（user と poyon の組）のみ。Provider は表示履歴とは別に、成功した自由会話を直近6往復、合計12,000 UTF-16コード単位までメモリ内に保持する。古い組から除き、挨拶・目次・失敗・待機表示を含めない。再読み込みで初期化し、サーバーには履歴を保存しない。
 
-サーバーでも型、件数、長さ、定型文を検証する。モデルと認証情報はサーバー設定から取得し、生成は1回、最大1,024トークン、30秒で中断する。ブラウザ側は35秒まで待機する。応答は Reply または公開用エラーコードに限定する。
+サーバーでも型、件数、長さ、定型文を検証する。検証後、Vercel 直結時は x-vercel-forwarded-for の単一 IP、開発時は固定のループバックを HMAC-SHA256 で識別する。Redis REST で EVAL を1回実行し、Redis の TIME とサーバー算出の日本時間の日付範囲を照合する。予約成功の数値1だけが生成を許可する。0 は429。3秒の接続・応答期限超過、通信エラー、設定済み接続先からの拒否、時刻不一致や不明な結果は503。部分的な書き込みや応答喪失で枠だけが減る可能性がある。
+
+モデルと認証情報はサーバー設定から取得し、生成は1回、最大1,024トークン、30秒で中断する。ブラウザ側は35秒まで待機する。応答は Reply または公開用エラーコードに限定する。
 
 ## 6. Gemini File Search
 

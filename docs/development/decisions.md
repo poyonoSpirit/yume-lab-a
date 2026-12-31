@@ -47,3 +47,7 @@
 ## 2026-12-31 Production Conversation Phase 1・2 承認分
 
 - D20（決定）D19 の正本をデプロイごとに反映するため Vercel ビルドで同期と配布検査を必須化。D18 の Store は開発環境以外で環境変数を必須とし、管理端末の状態を配布から除外する。[公開制御案](../architecture.md#production-conversation)は承認待ち。開発限定の境界は維持する。
+
+## 2026-12-31 Production Conversation Phase 3 承認分
+
+- D21（決定）複数インスタンスで課金対象の呼び出しを抑えるため、D20 の開発限定を[明示的な有効化と共有ガード](../architecture.md#conversation-guard)に変更。IP の HMAC、Upstash Redis 無料プラン、Lua による事前予約、日本時間の日月上限、障害時の拒否を採用する。開発時も明示的な設定が必要。公開 UI は有効状態のみ受け取り、API は直接アクセスを含め毎回検証する。Persona と Semantic の同期は変更しない。外部リソースの作成、契約、Push、本番有効化は未承認。

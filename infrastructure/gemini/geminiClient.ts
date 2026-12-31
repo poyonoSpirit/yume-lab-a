@@ -1,3 +1,4 @@
+import { limits } from "../../domain/conversation/limits.ts";
 import "server-only";
 import { readPersona } from "../persistence/persona";
 import { ApiError, GoogleGenAI, type Content } from "@google/genai";
@@ -16,7 +17,7 @@ export async function generateText(contents: Content[]) {
     return { error: "unavailable" } as const;
   }
   if (!store) return { error: "unavailable" } as const;
-  const signal = AbortSignal.timeout(30_000);
+  const signal = AbortSignal.timeout(limits.timeoutMs);
   try {
     const client = new GoogleGenAI({
       apiKey: settings.apiKey,

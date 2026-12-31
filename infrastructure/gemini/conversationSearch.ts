@@ -1,3 +1,4 @@
+import { limits } from "../../domain/conversation/limits.ts";
 import type { GenerateContentConfig, GroundingMetadata } from "@google/genai";
 
 const instruction = `以下の応答規則を優先し、必ず次のいずれかの形式で返してください。
@@ -9,7 +10,7 @@ export function conversationConfig(store: string, abortSignal: AbortSignal, pers
   return {
     tools: [{ fileSearch: { fileSearchStoreNames: [store] } }],
     systemInstruction: persona + "\n\n" + instruction,
-    maxOutputTokens: 1024,
+    maxOutputTokens: limits.outputTokens,
     abortSignal,
   };
 }

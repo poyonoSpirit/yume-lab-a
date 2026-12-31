@@ -8,8 +8,7 @@ export default function ConversationInput({ pending, send }: {
   pending: boolean;
   send: (value: string) => void;
 }) {
-  const ready = useContext(ConversationContext)?.ready;
-  const enabled = ready && process.env.NODE_ENV === "development";
+  const enabled = useContext(ConversationContext)?.ready;
   const [value, setValue] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
   const submitted = useRef(false);

@@ -1,9 +1,11 @@
 import type { ConversationGateway, FreeInput, Turn } from "../ports/ConversationGateway";
 import type { Reply } from "@/domain/conversation/Message";
+import type { ConversationGuard } from "../ports/ConversationGuard";
+import { limits } from "../../../domain/conversation/limits.ts";
 
-export const inputLimit = 2000;
-const historyLimit = 12000;
-const turnLimit = 6;
+export const inputLimit = limits.input;
+const historyLimit: number = limits.history;
+const turnLimit = limits.turns;
 
 export function recentTurns(turns: Turn[]) {
   let remaining = historyLimit;
@@ -35,8 +37,12 @@ function validInput(value: unknown, preset: string): value is FreeInput {
   return remaining >= 0;
 }
 
-export async function respondToUser(value: unknown, preset: string, gateway: ConversationGateway) {
+export async function respondToUser(
+  value: unknown, preset: string, gateway: ConversationGateway, guard: ConversationGuard,
+) {
   if (!validInput(value, preset)) return { error: "invalid" } as const;
+  const decision = await guard.reserve().catch(() => "unavailable" as const);
+  if (decision !== "allowed") return { error: decision === "limited" ? "limited" : "unavailable" } as const;
   const result = await gateway.generateReply({ text: value.text.trim(), history: value.history });
   if ("error" in result) return result;
   const reply: Reply = { role: "poyon", kind: "text", text: result.text };

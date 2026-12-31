@@ -10,7 +10,7 @@
 
 ## 技術と構成
 
-Next.js App Router、React、TypeScript、CSS / CSS Modules を使用する。バージョンは [package.json](package.json) で確認できる。Notion は What’s New で使用。ローカルの自由会話は Gemini API を使用。公開正本の検索用に Gemini File Search を使用。Vercel は採用予定。開発履歴は Git で管理する。
+Next.js App Router、React、TypeScript、CSS / CSS Modules を使用する。バージョンは [package.json](package.json) で確認できる。Notion は What’s New で使用。自由会話は Gemini API を使用。公開正本の検索用に Gemini File Search を使用。Vercel 向けビルドに対応。開発履歴は Git で管理する。
 
 App が経路と依存を組み立て、Presentation が表示と操作、Application がユースケースと契約、Domain が概念と規則、Infrastructure が外部接続を担う。Config は設定、Data は派生物、Public は配信用素材を管理する。
 
@@ -43,9 +43,9 @@ npm run persona:sync
 
 ### ローカルの自由会話
 
-先に [Persona の同期](#persona-の同期)を実行する。
+先に [Persona の同期](#persona-の同期)を実行する。ローカルでも[ガードの設定](#production-conversation)が必要。開発用の Redis 接続先と秘密鍵を使い、CONVERSATION_ALLOWED_ORIGIN に起動時の Origin（例 `http://localhost:3000`）、CONVERSATION_ENABLED に true を設定する。開発時はループバックで利用枠を共有し、本番とはキーを分離する。
 
-.env.local に GEMINI_API_KEY と GEMINI_MODEL を設定する（モデル例は .env.example）。会話の File Search には GEMINI_FILE_SEARCH_STORE_NAME を指定する。未指定時は NOTION_SEMANTIC_SSOT_PAGE_ID と一致する .ssot/state.json の Store を使う。Store を解決できない場合は自由会話を停止する。起動中に依存を追加した場合は開発サーバーを再起動し、npm run dev が案内する localhost の URL で開く。自由入力と[直近の会話](docs/application-flows.md#5-ユーザー入力--gemini--会話応答)が Google に送信され、契約に応じて課金される。秘密情報を入力しない。定型目次は設定不要。本番ビルドでは自由入力と会話 API を無効化する。開発サーバーを外部公開しない。
+.env.local に GEMINI_API_KEY と GEMINI_MODEL を設定する（モデル例は .env.example）。会話の File Search には GEMINI_FILE_SEARCH_STORE_NAME を指定する。未指定時は NOTION_SEMANTIC_SSOT_PAGE_ID と一致する .ssot/state.json の Store を使う。Store を解決できない場合は自由会話を停止する。起動中に依存を追加した場合は開発サーバーを再起動し、npm run dev が案内する localhost の URL で開く。自由入力と[直近の会話](docs/application-flows.md#5-ユーザー入力--gemini--会話応答)が Google に送信され、契約に応じて課金される。秘密情報を入力しない。定型目次は設定不要。ローカルの npm start では自由入力と会話 API を無効化する。開発サーバーを外部公開しない。
 
 開発サーバーの `[conversation:file-search]` ログで検索を検証できる。`chunks` は取得本文の件数、`supports` は回答と根拠の対応情報の件数。`outcome` が `grounded` の場合は取得本文に対応付けられた回答部分または原文抜粋、`unknown` は確認不可、`chat` は雑談などの応答を示す。モデルが検索しなかった場合も chunks は 0 になる。
 
@@ -84,9 +84,25 @@ Node.js 22.18 以降の型除去対応版（検証は 25.8.1）でプロジェ�
 
 ## Production Conversation
 
-現在はビルドと既存 Store の参照設定まで対応。Production・Preview の自由入力と会話 API は停止中。[構成と承認待ちの制限案](docs/architecture.md#production-conversation)を参照。
+初期状態では自由入力と会話 API を停止。Preview は常時停止。[構成・利用制限と課金リスク](docs/architecture.md#production-conversation)を参照。
 
 - Vercel は Node.js 24 系を想定。[ビルド設定](vercel.json)で Persona 同期、Next.js ビルド、サーバー配布対象の検査を順に実行する。失敗時は公開しない。Preview にも適用されるため、信頼できないブランチには秘密を渡さず、変数がない場合はビルド失敗を許容する。
 - サーバー専用設定は同期用の NOTION_API_TOKEN、NOTION_API_VERSION、NOTION_PERSONA_SSOT_PAGE_ID と What’s New 用の NOTION_WHATS_NEW_PAGE_ID。Persona 更新時は [公開挨拶を確認](#persona-の同期)し、Notion 更新後に再ビルド・再デプロイする。実配布先でも挨拶と関数内のリンク解決を確認する。
 - 会話用は GEMINI_API_KEY、GEMINI_MODEL、GEMINI_FILE_SEARCH_STORE_NAME。既存の専用 Store の完全なリソース名を指定する。更新は管理端末で同じ Store とローカル状態を照合し、公開対象の変更を ssot:sync:dry-run で確認してから ssot:sync、ssot:status の順で実施する。初期化・一括再登録は不要。Store が同じなら再デプロイ不要。
-- Phase 3 実装後の予定手順は、停止状態で共有ストレージと CONVERSATION_ALLOWED_ORIGIN（本番の HTTPS Origin 1件）を設定し、隔離環境で Phase 4 を完了する。安全確認後に利用者自身が Production の CONVERSATION_ENABLED を true にして再デプロイする。停止時は false にして再デプロイし、直接 POST の拒否と旧デプロイ URL のアクセス制限を確認する。現在は変数を設定しても有効にならない。
+
+### 会話ガードの運用
+
+1. 既定は `CONVERSATION_ENABLED=false`。永続化と追い出し無効を確認した単一の Upstash Redis を全 Production インスタンスで共有する。書き込み可能な UPSTASH_REDIS_REST_URL（HTTPS の *.upstash.io、末尾スラッシュなし）と UPSTASH_REDIS_REST_TOKEN をサーバー専用に設定する。無料プランと支払い方法の状態を確認する。
+2. CONVERSATION_IP_HASH_SECRET に暗号学的乱数32バイト以上を16進表記で設定する。ログ・Git・公開変数には出さない。鍵変更で利用者枠がリセットされる。Redis の消去・切替では全枠を失うため、障害時は会話を止めて状態を確認する。
+3. CONVERSATION_ALLOWED_ORIGIN に本番 HTTPS Origin 1件を指定する（パス・末尾スラッシュなし）。Vercel のシステム変数 VERCEL=1 と VERCEL_ENV=production が必要。Origin と Host は完全一致で検査する。プロキシを追加する場合は送信元情報の信頼性を再検証する。
+4. [検証状況](docs/development/current-state.md)の未確認項目を解消し、安全確認後に利用者自身が Production の CONVERSATION_ENABLED を小文字の true にして再デプロイする。静的な入力欄の表示にもビルド時の設定が必要。API は毎回独立に検査する。
+5. 停止時は false にして再デプロイし、直接 POST が404になることを確認する。反映までと旧デプロイのアクセスに注意し、緊急時は配信側でも API を遮断する。定型目次は引き続き利用できる。
+
+テストは `npm run ssot:test`。Redis 競合試験を含める場合は redis-server と redis-cli のあるディレクトリを REDIS_BIN に指定する。専用の一時 Unix ソケットを使い、外部 DB に接続しない。
+
+### Vercel での検証順序
+
+1. Production スコープで上記の Notion・Gemini・ガード設定を照合し、[システム環境変数](https://vercel.com/docs/environment-variables/system-environment-variables)が利用可能か確認する。秘密はサーバー専用とし、値をログに出さない。正規 URL は `https://www.poyon-space.com`。別ホストからのアクセスは正規 URL に統一する。
+2. デプロイ承認後も false を維持する。ビルドで同期6項目・トレース検査の成功、ホームで挨拶・定型目次・入力停止を確認する。会話 API の直接 POST と system.md の直接 GET は404、配信対象に秘密情報や非公開本文がないことを確認する。
+3. Preview も常時404。許可経路の実地検証には別途承認された隔離環境が必要。Vercel 直結で [x-vercel-forwarded-for](https://vercel.com/docs/headers/request-headers) が単一の送信元になることを値の記録なしで確認する。試験キーと生成モックで複数インスタンスの競合、Origin 不一致403、予約超過429、障害503を確認する。通常の有効な POST は本番カウンターを消費するため試験に使わない。
+4. 実 Gemini 試験は回数・費用見積もりの事前承認後に限定する。実行環境での Persona 読み取り、既存 Store の検索、非公開情報の返却防止を確認し、試験キー残数0を確認する。

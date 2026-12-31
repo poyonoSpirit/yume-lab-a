@@ -28,6 +28,7 @@ yume-lab-a/
 │               └── route.ts  Studio専用のアクセス制御とSSOT操作の振り分け
 ├── domain/
 │   ├── conversation/
+│   │   ├── limits.ts  会話の入力・履歴・生成・利用上限の設定
 │   │   ├── Conversation.ts  会話単位と発言の順序
 │   │   └── Message.ts  発話者とメッセージ内容の表現
 │   ├── content/
@@ -42,6 +43,7 @@ yume-lab-a/
 │   │   │   ├── respondToPreset.ts  定型IDから決定論的に応答を選ぶ
 │   │   │   └── respondToUser.ts  自由会話の文脈を整理して応答を依頼
 │   │   └── ports/
+│   │       ├── ConversationGuard.ts  利用枠の予約契約
 │   │       └── ConversationGateway.ts  自由会話の要求・応答契約
 │   ├── navigation/
 │   │   └── use-cases/
@@ -75,6 +77,7 @@ yume-lab-a/
 │   │   ├── GeminiConversationGateway.ts  ConversationGatewayを実装し入出力を相互変換
 │   │   └── geminiFileSearch.ts  Store管理・登録・索引確認・削除・検索検証
 │   └── persistence/
+│       ├── conversationGuard.ts  HMAC識別とRedisでの原子的な予約
 │       ├── persona.ts  人格ファイルの保存・切り替え・読み込み
 │       ├── localSyncState.ts  .ssot/ の状態保存と排他
 │       ├── syncRequest.ts  外部通信の再試行とエラー制限

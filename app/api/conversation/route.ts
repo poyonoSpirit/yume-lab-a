@@ -1,3 +1,5 @@
+import { conversationSettings } from "@/config/env.server";
+import { conversationGuard } from "@/infrastructure/persistence/conversationGuard";
 import { respondToUser } from "@/application/conversation/use-cases/respondToUser";
 import { conversation } from "@/config/conversation.config";
 import { geminiConversationGateway } from "@/infrastructure/gemini/GeminiConversationGateway";
@@ -13,11 +15,11 @@ export function GET() {
 }
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV !== "development") return new Response(null, { status: 404 });
+  const settings = conversationSettings();
+  if (!settings) return new Response(null, { status: 404 });
   const { headers, body } = request;
-  const origin = headers.get("origin");
-  if (!origin || !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
-    || new URL(origin).host !== headers.get("host")) return new Response(null, { status: 403 });
+  if (headers.get("origin") !== settings.origin || headers.get("host") !== new URL(settings.origin).host)
+    return new Response(null, { status: 403 });
   if (!body || headers.get("content-type")?.split(";")[0].trim() !== "application/json") return failure("invalid");
 
   let input: unknown;
@@ -39,7 +41,9 @@ export async function POST(request: Request) {
   } catch {
     return failure("invalid");
   }
-  const result = await respondToUser(input, conversation.preset.label, geminiConversationGateway);
+  const ip = settings.local ? "127.0.0.1" : headers.get("x-vercel-forwarded-for");
+  const result = await respondToUser(input, conversation.preset.label, geminiConversationGateway,
+    conversationGuard(settings, ip));
   if (result.error) return failure(result.error);
   return Response.json(result);
 }
