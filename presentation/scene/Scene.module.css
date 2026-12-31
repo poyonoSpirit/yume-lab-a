@@ -10,22 +10,9 @@
   object-fit: cover;
 }
 
-.cloud,
 .poyon {
   position: absolute;
   left: 50%;
-}
-
-.cloud {
-  bottom: 0;
-  width: 100%;
-  min-width: 177.78dvh;
-  height: 100%;
-  object-fit: fill;
-  transform: translateX(-50%);
-}
-
-.poyon {
   /* 月の中心は透過余白を含む原画の左上から約52%、51%。 */
   top: 48%;
   width: 100vh;
@@ -35,11 +22,6 @@
 }
 
 @media (orientation: portrait) {
-  .cloud {
-    height: 48%;
-    min-width: 85.34dvh;
-  }
-
   .poyon {
     top: 52%;
     width: min(100%, 56.25dvh);

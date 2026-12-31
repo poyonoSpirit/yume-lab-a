@@ -1,8 +1,9 @@
 .panel {
   --cloud: url("/scenes/desktop/cloud-dock.svg");
-  --art-end: 26vw;
-  --crest: 8vw;
-  --overlap: calc(var(--crest) + 12px);
+  --art-end: 24vw;
+  --crop: 1.8vw;
+  --crest: 5.3vw;
+  --overlap: calc(var(--crest) + 4px);
   position: fixed;
   inset: 0;
   display: grid;
@@ -15,6 +16,8 @@
   .panel {
     --cloud: url("/scenes/mobile/cloud-dock.svg");
     --art-end: 37vw;
+    --crop: 0px;
+    --crest: 7vw;
   }
 }
 
@@ -36,14 +39,16 @@
   flex-direction: column;
   position: relative;
   overflow: clip;
-  padding: max(4dvh, env(safe-area-inset-top)) max(4vw, (100vw - 1320px) / 2) calc(var(--overlap) + 2dvh);
+  padding: max(12px, env(safe-area-inset-top)) max(4vw, (100vw - 1320px) / 2) calc(var(--overlap) + 4px);
 }
 
 .bubble {
   box-sizing: border-box;
   width: fit-content;
-  max-width: min(84vw, 24em);
-  padding: 1.8em 2.2em;
+  font-size: max(14px, 90%);
+  line-height: 1.6;
+  max-width: min(88vw, 27em);
+  padding: 1.55em 2em;
   position: relative;
   isolation: isolate;
   white-space: pre-wrap;
@@ -53,12 +58,12 @@
 }
 
 .bubble + .bubble {
-  margin-top: clamp(10px, 3dvh, 36px);
+  margin-top: 1em;
 }
 
 .bubble[data-role="user"] {
   margin-left: auto;
-  padding: 1.65em 2.4em;
+  padding: 1.5em 2.2em;
 }
 
 .bubble ul {
@@ -81,24 +86,24 @@
   background: linear-gradient(transparent calc(var(--crest) - 4px), #f8fff5 var(--crest));
 }
 
-/* Both drawings are opaque enough for a backing below the first 8% of width.
-   Crop the transparent side edges and extend the fill below the artwork. */
+/* Crop the desktop sky above the crest. Fade before the transparent
+   lower part of each SVG without stretching the drawing. */
 .cloudDock::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--cloud) center top / 102% auto no-repeat;
+  background: var(--cloud) center calc(-1 * var(--crop)) / 102% auto no-repeat;
   mask-image: linear-gradient(black calc(var(--art-end) - 8vw), transparent var(--art-end));
 }
 
 .controls {
   display: grid;
-  gap: 1dvh;
+  gap: 4px;
   width: min(90vw, 44em);
   margin: 0 auto;
-  padding: 1dvh 0 max(4dvh, env(safe-area-inset-bottom));
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
 }
 
 .preset {
@@ -202,7 +207,6 @@
 }
 
 @media (max-height: 480px) {
-  .controls { padding-bottom: max(1dvh, env(safe-area-inset-bottom)); }
   .bubble { padding-block: 1.4em; }
 }
 
@@ -233,7 +237,7 @@
 .bubble[data-multiline="true"] {
   border: solid transparent;
   border-width: 1.6em 2em;
-  padding: .45em .5em;
+  padding: .3em .4em;
   border-image: url("/bubbles/bubble_8.svg") 38% 30% fill / 2.5em 4em stretch;
   text-wrap: wrap;
 }

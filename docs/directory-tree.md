@@ -85,10 +85,9 @@ yume-lab-a/
 │       └── LocalGeneratedDataWriter.ts  GeneratedDataWriterを実装しローカル開発時のみ出力
 ├── presentation/
 │   ├── scene/
-│   │   ├── Scene.tsx  背景・キャラクター・雲の重なりを調整
+│   │   ├── Scene.tsx  背景・キャラクターの重なりを調整
 │   │   ├── SkyBackground.tsx  PCとモバイルの星空を切り替える
 │   │   ├── PoyonTwin.tsx  月に乗るぽよんツインを表示
-│   │   ├── FloatingCloud.tsx  雲を独立して動かす
 │   │   └── Scene.module.css  画面幅別の配置とアニメーション
 │   ├── conversation/
 │   │   ├── ConversationPanel.tsx  履歴・候補・入力欄の配置
