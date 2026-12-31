@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import type { ConversationGuard } from "../../application/conversation/ports/ConversationGuard";
 import { budget, hold, limits } from "../../domain/conversation/limits.ts";
 
-type Settings = { url: string; token: string; secret: string; local: boolean; model: string | undefined };
+type Settings = { url: string; token: string; secret: string; local: boolean; budgetOnly: boolean; model: string | undefined };
 
 function network(ip: string) {
   if (isIP(ip) === 4) return ip;
@@ -32,13 +32,14 @@ end
 for i = 4, 5 do
   local count = redis.call('GET', KEYS[i]) or '0'
   if not string.match(count, '^%d+$') then return -1 end
-  if tonumber(count) >= tonumber(ARGV[i + 3]) then return 0 end
+  -- Keep counting across mode changes, including rollback to the fixed caps.
+  if ARGV[11] ~= '1' and tonumber(count) >= tonumber(ARGV[i + 3]) then return 0 end
 end
 local used = redis.call('HGET', KEYS[6], 'used')
 if not used and redis.call('EXISTS', KEYS[6]) == 1 then return -1 end
 used = tonumber(used or '0')
 local amount = tonumber(ARGV[9])
-local id = ARGV[11]
+local id = ARGV[12]
 if not used or used < 0 or used ~= math.floor(used) then return -1 end
 if used + amount > tonumber(ARGV[10]) then return 0 end
 if redis.call('HEXISTS', KEYS[6], id) == 1 then return -1 end
@@ -75,8 +76,9 @@ export function reservation(settings: Settings, ip: string, now = Date.now()) {
   const monthEnd = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1) / 1000 - offset;
   return ["EVAL", script, "6", prefix + "minute:" + id, prefix + "global:minute", prefix + "global:hour",
     prefix + "day:" + day, prefix + "month:" + monthEnd, prefix + "budget:" + monthEnd,
-    day, day + 86400, monthEnd, limits.ipMinute, limits.siteMinute, limits.siteHour,
-    limits.siteDay, limits.siteMonth, hold, budget.monthly, randomUUID()].map(String);
+    day, day + 86400, monthEnd, limits.ipMinute, limits.siteMinute,
+    settings.budgetOnly ? limits.budgetOnlyHour : limits.siteHour,
+    limits.siteDay, limits.siteMonth, hold, budget.monthly, settings.budgetOnly ? 1 : 0, randomUUID()].map(String);
 }
 
 async function execute(settings: Settings, command: string[]) {

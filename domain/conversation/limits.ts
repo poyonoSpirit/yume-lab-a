@@ -7,6 +7,7 @@ export const limits = {
   ipMinute: 10,
   siteMinute: 20,
   siteHour: 60,
+  budgetOnlyHour: 75,
   siteDay: 50,
   siteMonth: 500,
 } as const;

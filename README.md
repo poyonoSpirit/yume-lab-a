@@ -92,6 +92,8 @@ Node.js 22.18 以降の型除去対応版（検証は 25.8.1）でプロジェ�
 
 ### 会話ガードの運用
 
+[会話ガード](docs/architecture.md#conversation-guard)の `CONVERSATION_BUDGET_ONLY=true` は日月の回数判定を解除する。既定は false。実モデルの精算・当月の既消費額・Redis の処理枠を確認後に切り替える。false に戻すと累積回数から再判定する。
+
 1. 既定は `CONVERSATION_ENABLED=false`。永続化と追い出し無効を確認した単一の Upstash Redis を全 Production インスタンスで共有する。書き込み可能な UPSTASH_REDIS_REST_URL（HTTPS の *.upstash.io、末尾スラッシュなし）と UPSTASH_REDIS_REST_TOKEN をサーバー専用に設定する。無料プランと支払い方法の状態を確認する。
 2. CONVERSATION_IP_HASH_SECRET に暗号学的乱数32バイト以上を16進表記で設定する。ログ・Git・公開変数には出さない。鍵変更で利用者枠がリセットされる。Redis の消去・切替では全枠を失うため、障害時は会話を止めて状態を確認する。
 3. CONVERSATION_ALLOWED_ORIGIN に本番 HTTPS Origin 1件を指定する（パス・末尾スラッシュなし）。Vercel のシステム変数 VERCEL=1 と VERCEL_ENV=production が必要。Origin と Host は完全一致で検査する。プロキシを追加する場合は送信元情報の信頼性を再検証する。

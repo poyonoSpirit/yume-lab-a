@@ -52,7 +52,7 @@ Studio は同一プロジェクト内の開発者向け機能。Notion で文章
 - App の POST で明示的な true のみ許可し、Preview は停止。Origin 欠落・不一致は拒否する。直接クライアントは偽装できるため、すべての POST に同じ制限を適用する。
 - [Vercel の送信元情報](https://vercel.com/docs/headers/request-headers)を直接受ける構成で、正規化した IPv4 または IPv6 /64 をサーバー秘密鍵で HMAC 化する。生 IP・本文は保存しない。共有回線ではIP分間枠を共有し、回線変更でIP枠は回避可能。本人単位の保証には別途ログインが必要。
 - [会話の制限設定](../domain/conversation/limits.ts)に入力2,000文字、履歴6往復、出力1,024トークン、30秒を集約。Application が入力検証後、Gemini 呼び出し前に Port 経由で枠を確保する。Infrastructure は全インスタンス共通の永続化された Upstash Redis 1台を使用。追い出し無効、同一環境の全デプロイでキーを共有する。
-- [D25](development/decisions.md) で IP 日次枠を廃止。Redis TIME 基準の直近60秒で IP 10件・全体20件、直近3,600秒で全体60件。全体日次50件・月次500件も維持する。日月は日本時間の暦。予約 Lua が全枠と金額を一括判定し、超過は429、識別不能・未対応モデル・予約障害・結果不明は503。生成失敗でも回数を戻さず自動再送しない。
+- [D25](development/decisions.md) で IP 日次枠を廃止。Redis TIME 基準の直近60秒で IP 10件・全体20件、[D26](development/decisions.md) により、サーバー設定 CONVERSATION_BUDGET_ONLY が小文字 true の場合は直近3,600秒で全体75件、日次・月次は集計のみ。その他は全体60件/時・日次50件・月次500件。どちらも金額予約は必須。切り戻し時も使用量を引き継ぐ。日月は日本時間の暦。予約 Lua が全枠と金額を一括判定し、超過は429、識別不能・未対応モデル・予約障害・結果不明は503。生成失敗でも回数を戻さず自動再送しない。
 - 同一スロットの `{conversation}:`（開発は `{conversation-dev}:`）で既存の `minute:<IPのHMAC>`、`day:<日初秒>`、`month:<翌月初秒>` を継続。`global:minute` と `global:hour` を追加。時間窓は UUID 付き Sorted Set で窓長+1秒、日月キーは次の境界+60秒で失効。旧IP日次キーは自然失効させる。
 - `budget:<翌月初秒>` は月次 Hash。used は未精算分込みのマイクロ円、input / output は精算済みトークン累計。UUID ごとの予約額を精算時に0にして二重返金を防ぐ。月を跨いでも元のキーだけを更新する。既存月の導入前消費は遡及できないため、月初導入または別途消費額の照合が必要。
 - [料金](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite)と[モデル上限](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite)を基に gemini-3.1-flash-lite 限定。計画レート160円/USD、入力40・出力240マイクロ円/トークン。最大入力1,048,576と設定出力1,024で42.1888円を事前予約。800円を超える予約は拒否。成功時に検索ツール入力と思考出力を含む整合した使用量で精算し、使用量不明や生成失敗時は予約維持。精算通信が途絶えた場合は結果不明のまま再試行しない。

@@ -20,7 +20,7 @@ test("tool input and thinking are charged only with consistent counts", () => {
   assert.equal(tokenUsage(undefined), undefined);
 });
 
-const settings = { model: budget.model, url: "https://example.invalid", token: "test", secret: "ab".repeat(32), local: false };
+const settings = { budgetOnly: false, model: budget.model, url: "https://example.invalid", token: "test", secret: "ab".repeat(32), local: false };
 const ip = "192.0.2.1";
 const input = { text: "hello", history: [] };
 const midnight = Date.UTC(new Date().getUTCFullYear() + 2, 0, 1, -9);
@@ -78,8 +78,9 @@ test("Redis EVAL serializes competing clients at every ceiling", { skip: !bin },
     ["-s", socket, "--raw", ...args])).stdout.trim();
   for (let i = 0; i < 50 && await cli("PING").catch(() => "") !== "PONG"; i++) await wait(20);
   const keys = reservation(settings, ip);
-  const race = async (expected: number) => {
-    const replies = await Promise.all(Array.from({ length: 12 }, () => cli(...reservation(settings, ip))));
+  const flexible = { ...settings, budgetOnly: true };
+  const race = async (expected: number, mode = settings) => {
+    const replies = await Promise.all(Array.from({ length: 12 }, () => cli(...reservation(mode, ip))));
     assert.equal(replies.filter(r => r === "1").length, expected);
     assert.equal(replies.filter(r => r === "0").length, 12 - expected);
   };
@@ -91,23 +92,33 @@ test("Redis EVAL serializes competing clients at every ceiling", { skip: !bin },
     await race(1);
     assert.equal(await cli("GET", keys[index]), String(limit));
   }
+  await cli("FLUSHDB");
+  await cli("SET", keys[7], "500");
+  await cli("SET", keys[6], "50");
+  await race(10, flexible);
+  assert.equal(await cli("GET", keys[6]), "60");
+  assert.equal(await cli("GET", keys[7]), "510");
+  assert.equal(await cli(...reservation(settings, "192.0.2.2")), "0");
+  await cli("FLUSHDB");
   await cli("SET", keys[7], "-1");
   assert.equal(await cli(...keys), "-1");
   await cli("FLUSHDB");
-  for (const [index, limit] of [[4, 20], [5, 60]]) {
+  for (const [index, limit, mode] of [[4, 20, settings], [5, 60, settings],
+    [4, 20, flexible], [5, 75, flexible]] as const) {
     await cli("FLUSHDB");
     const now = (await cli("TIME")).split("\n")[0];
     for (let i = 1; i < limit; i++) await cli("ZADD", keys[index], now + "000", String(i));
-    await race(1);
+    await race(1, mode);
   }
   await cli("FLUSHDB");
   await cli("HSET", keys[8], "used", String(budget.monthly - hold));
-  await race(1);
+  await race(1, flexible);
+  await race(0, settings);
   assert.equal(await cli("HGET", keys[8], "used"), String(budget.monthly));
   await cli("FLUSHDB");
   t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) =>
     Response.json({ result: Number(await cli(...JSON.parse(String(options.body)))) }));
-  const guard = conversationGuard(settings, ip);
+  const guard = conversationGuard(flexible, ip);
   const receipt = await guard.reserve();
   assert(typeof receipt !== "string");
   assert.equal(await cli("HGET", keys[8], "used"), String(hold));

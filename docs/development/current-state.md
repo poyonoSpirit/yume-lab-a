@@ -2,6 +2,12 @@
 
 2026-12-31 Production Conversation Phase 1〜3 実装済み。Phase 4 は隔離環境の実 Gemini 3件と停止確認まで完了。Production は無効のまま。公開有効化は承認範囲外。
 
+## Conversation Guard 日月回数制限の切り替え（2026-12-31）
+
+- [D26](decisions.md) の[予算中心の制御](../architecture.md#conversation-guard)を実装。既定は従来どおり。本番・ローカルの実設定変更、実課金試験なし。
+- 一時 Redis で日次50件・月次500件から追加10件を許可し、切り戻し時の拒否、両設定の分間・時間枠、金額上限と精算を検証。全19件、型検査、Lint、Build 合格。
+- 次は別途承認後、実モデルの検索・思考トークンと請求、未精算率、当月既消費額、Redis 使用量を確認して本番切り替えを判断する。
+
 ## Conversation Guard 改善 Phase 1・2（2026-12-31）
 
 - [D25](decisions.md) に従い [共有制限・金額予約と精算](../architecture.md#conversation-guard) をローカル実装。日月回数枠は維持。冒頭の Production 無効は前回の記録で、今回の本番利用報告との差異と障害原因は未確認。
