@@ -50,9 +50,13 @@ Studio は同一プロジェクト内の開発者向け機能。Notion で文章
 ### Conversation Guard
 
 - App の POST で明示的な true のみ許可し、Preview は停止。Origin 欠落・不一致は拒否する。直接クライアントは偽装できるため、すべての POST に同じ制限を適用する。
-- [Vercel の送信元情報](https://vercel.com/docs/headers/request-headers)を直接受ける構成で、正規化した IPv4 または IPv6 /64 をサーバー秘密鍵で HMAC 化する。生 IP・本文は保存しない。共有回線では枠を共有し、回線変更で回避可能。本人単位の保証には別途ログインが必要。
+- [Vercel の送信元情報](https://vercel.com/docs/headers/request-headers)を直接受ける構成で、正規化した IPv4 または IPv6 /64 をサーバー秘密鍵で HMAC 化する。生 IP・本文は保存しない。共有回線ではIP分間枠を共有し、回線変更でIP枠は回避可能。本人単位の保証には別途ログインが必要。
 - [会話の制限設定](../domain/conversation/limits.ts)に入力2,000文字、履歴6往復、出力1,024トークン、30秒を集約。Application が入力検証後、Gemini 呼び出し前に Port 経由で枠を確保する。Infrastructure は全インスタンス共通の永続化された Upstash Redis 1台を使用。追い出し無効、同一環境の全デプロイでキーを共有する。
-- Lua 1回で直近60秒の利用者別3件、利用者別日次10件、全体日次50件・月次500件を一括判定し、許可時だけ全枠を記録。時刻は Redis 基準、日月は日本時間の暦で区切る。60秒窓は一意の要求 ID 付きソート済みセットを使い、各キーに期限を設定する。超過は429、識別不能・障害・結果不明は503で Gemini を呼ばない。自動再試行と失敗時の返却は行わない。
+- [D25](development/decisions.md) で IP 日次枠を廃止。Redis TIME 基準の直近60秒で IP 10件・全体20件、直近3,600秒で全体60件。全体日次50件・月次500件も維持する。日月は日本時間の暦。予約 Lua が全枠と金額を一括判定し、超過は429、識別不能・未対応モデル・予約障害・結果不明は503。生成失敗でも回数を戻さず自動再送しない。
+- 同一スロットの `{conversation}:`（開発は `{conversation-dev}:`）で既存の `minute:<IPのHMAC>`、`day:<日初秒>`、`month:<翌月初秒>` を継続。`global:minute` と `global:hour` を追加。時間窓は UUID 付き Sorted Set で窓長+1秒、日月キーは次の境界+60秒で失効。旧IP日次キーは自然失効させる。
+- `budget:<翌月初秒>` は月次 Hash。used は未精算分込みのマイクロ円、input / output は精算済みトークン累計。UUID ごとの予約額を精算時に0にして二重返金を防ぐ。月を跨いでも元のキーだけを更新する。既存月の導入前消費は遡及できないため、月初導入または別途消費額の照合が必要。
+- [料金](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite)と[モデル上限](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite)を基に gemini-3.1-flash-lite 限定。計画レート160円/USD、入力40・出力240マイクロ円/トークン。最大入力1,048,576と設定出力1,024で42.1888円を事前予約。800円を超える予約は拒否。成功時に検索ツール入力と思考出力を含む整合した使用量で精算し、使用量不明や生成失敗時は予約維持。精算通信が途絶えた場合は結果不明のまま再試行しない。
+- Gemini 関連月1,000円目標のうち200円は索引・税・為替などの余裕で、監視対象外。実請求額の保証はない。モデル、単価、検索の使用量計上、出力上限を本番反映前に再照合する。
 - [Redis 料金](https://upstash.com/pricing/redis)は無料枠月50万コマンド、従量制は10万コマンドあたり0.20米ドル。拒否処理も消費する。[無料枠を超えるとコマンドが失敗](https://upstash.com/docs/redis/troubleshooting/max_requests_limit)し、予約不能のため会話は503で停止する。支払い方法登録で従量制へ自動移行する場合がある。カード登録・有料移行・作成は別途承認。Vercel の実行・転送費も残る。
 - [Gemini File Search](https://ai.google.dev/gemini-api/docs/file-search#pricing)の索引更新、入力（人格・履歴・検索結果を含む）、出力・モデル別の思考トークン、タイムアウト後の処理や利用者の再送で金額は変動する。文字数と回数では金額を保証できない。SDK の attempts は初回を含む1回。失敗後の再送も新しい枠を消費する。利用量監視と予算通知を併用する。
 - [検証範囲と残課題](development/current-state.md)を参照。既存の文字列照合には言い換えや部分引用を防ぎ切れないリスクがある。

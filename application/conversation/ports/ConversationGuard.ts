@@ -1,3 +1,7 @@
+import type { Usage } from "./ConversationGateway";
+
+export type Reservation = { settle(usage: Usage): Promise<void> };
+
 export type ConversationGuard = {
-  reserve(): Promise<"allowed" | "limited" | "unavailable">;
+  reserve(): Promise<Reservation | "limited" | "unavailable">;
 };

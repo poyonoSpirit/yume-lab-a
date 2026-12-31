@@ -42,9 +42,11 @@ export async function respondToUser(
 ) {
   if (!validInput(value, preset)) return { error: "invalid" } as const;
   const decision = await guard.reserve().catch(() => "unavailable" as const);
-  if (decision !== "allowed") return { error: decision === "limited" ? "limited" : "unavailable" } as const;
+  if (typeof decision === "string") return { error: decision === "limited" ? "limited" : "unavailable" } as const;
   const result = await gateway.generateReply({ text: value.text.trim(), history: value.history });
   if ("error" in result) return result;
+  // A failed settlement leaves the full reservation charged. Never retry generation.
+  if (result.usage) await decision.settle(result.usage).catch(() => undefined);
   const reply: Reply = { role: "poyon", kind: "text", text: result.text };
   return { reply };
 }

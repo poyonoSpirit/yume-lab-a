@@ -4,7 +4,7 @@ import { readPersona } from "../persistence/persona";
 import { ApiError, GoogleGenAI, type Content } from "@google/genai";
 import { geminiSettings } from "@/config/env.server";
 import { load } from "../persistence/localSyncState";
-import { conversationConfig, readAnswer } from "./conversationSearch";
+import { conversationConfig, readAnswer, tokenUsage } from "./conversationSearch";
 
 export async function generateText(contents: Content[]) {
   const settings = geminiSettings();
@@ -37,7 +37,7 @@ export async function generateText(contents: Content[]) {
       }
       if (!persona.system.split("\n").some(line => line.length >= 32 && answer.includes(line)) &&
           ![settings.apiKey, store, settings.root].some(value => value && answer.includes(value))) {
-        return { text: answer } as const;
+        return { text: answer, usage: tokenUsage(response.usageMetadata) } as const;
       }
     }
   } catch (error) {

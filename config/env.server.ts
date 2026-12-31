@@ -38,7 +38,7 @@ export function conversationSettings() {
       : parsed.protocol !== "https:")) return null;
     const redis = new URL(url);
     if (redis.origin !== url || redis.protocol !== "https:" || !redis.hostname.endsWith(".upstash.io")) return null;
-    return { origin, url, token, secret, local };
+    return { origin, url, token, secret, local, model: process.env.GEMINI_MODEL?.trim() };
   } catch {
     return null;
   }

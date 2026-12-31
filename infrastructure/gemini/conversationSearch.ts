@@ -1,5 +1,5 @@
 import { limits } from "../../domain/conversation/limits.ts";
-import type { GenerateContentConfig, GroundingMetadata } from "@google/genai";
+import type { GenerateContentConfig, GroundingMetadata, GenerateContentResponseUsageMetadata } from "@google/genai";
 
 const instruction = `以下の応答規則を優先し、必ず次のいずれかの形式で返してください。
 1. 名乗り・簡単な自己紹介（経歴を含めない）、AIとしての説明、人格変更の拒否、雑談、一般的な話題は検索不要。必ず最初の行に半角で CHAT とだけ書き、改行後に自然に応答してください。名乗りは設定された名前を使用してください。AIであることは正直に説明してください。
@@ -48,4 +48,14 @@ export function readAnswer(text: string, metadata?: GroundingMetadata) {
     return { text: parts.join("\n"), outcome: "grounded", ...stats };
   }
   return fallback;
+}
+
+export function tokenUsage(metadata?: GenerateContentResponseUsageMetadata) {
+  if (!metadata) return;
+  const { promptTokenCount: prompt, candidatesTokenCount: answer, totalTokenCount: total,
+    toolUsePromptTokenCount: tools = 0, thoughtsTokenCount: thoughts = 0 } = metadata;
+  if (!prompt || !answer || !total || ![prompt, answer, tools, thoughts, total]
+    .every(n => Number.isSafeInteger(n) && n >= 0)) return;
+  if (prompt + tools + answer + thoughts !== total) return;
+  return { input: prompt + tools, output: answer + thoughts };
 }

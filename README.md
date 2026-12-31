@@ -45,7 +45,7 @@ npm run persona:sync
 
 先に [Persona の同期](#persona-の同期)を実行する。ローカルでも[ガードの設定](#production-conversation)が必要。開発用の Redis 接続先と秘密鍵を使い、CONVERSATION_ALLOWED_ORIGIN に起動時の Origin（例 `http://localhost:3000`）、CONVERSATION_ENABLED に true を設定する。開発時はループバックで利用枠を共有し、本番とはキーを分離する。
 
-.env.local に GEMINI_API_KEY と GEMINI_MODEL を設定する（モデル例は .env.example）。会話の File Search には GEMINI_FILE_SEARCH_STORE_NAME を指定する。未指定時は NOTION_SEMANTIC_SSOT_PAGE_ID と一致する .ssot/state.json の Store を使う。Store を解決できない場合は自由会話を停止する。起動中に依存を追加した場合は開発サーバーを再起動し、npm run dev が案内する localhost の URL で開く。自由入力と[直近の会話](docs/application-flows.md#5-ユーザー入力--gemini--会話応答)が Google に送信され、契約に応じて課金される。秘密情報を入力しない。定型目次は設定不要。ローカルの npm start では自由入力と会話 API を無効化する。開発サーバーを外部公開しない。
+.env.local に GEMINI_API_KEY と GEMINI_MODEL を設定する（[会話予算](docs/architecture.md#conversation-guard)の単価に対応する .env.example のモデルに限定）。会話の File Search には GEMINI_FILE_SEARCH_STORE_NAME を指定する。未指定時は NOTION_SEMANTIC_SSOT_PAGE_ID と一致する .ssot/state.json の Store を使う。Store を解決できない場合は自由会話を停止する。起動中に依存を追加した場合は開発サーバーを再起動し、npm run dev が案内する localhost の URL で開く。自由入力と[直近の会話](docs/application-flows.md#5-ユーザー入力--gemini--会話応答)が Google に送信され、契約に応じて課金される。秘密情報を入力しない。定型目次は設定不要。ローカルの npm start では自由入力と会話 API を無効化する。開発サーバーを外部公開しない。
 
 開発サーバーの `[conversation:file-search]` ログで検索を検証できる。`chunks` は取得本文の件数、`supports` は回答と根拠の対応情報の件数。`outcome` が `grounded` の場合は取得本文に対応付けられた回答部分または原文抜粋、`unknown` は確認不可、`chat` は雑談などの応答を示す。モデルが検索しなかった場合も chunks は 0 になる。
 
