@@ -7,10 +7,12 @@ export default function ConversationHistory({ history, pending }: { history: Con
   const scroll = useConversationScroll(history.length, pending);
   return (
     <div {...scroll} role="log" aria-label="会話履歴" tabIndex={0} className={styles.history}>
-      {history.map(message => <ConversationBubble key={message.id} message={message} />)}
-      {pending && <div role="status" aria-label="回答を待っています" className={styles.waiting}>
-        <ConversationBubble message={{ id: -1, role: "poyon", kind: "text", text: "・・・" }} />
-      </div>}
+      <div className={styles.messages}>
+        {history.map(message => <ConversationBubble key={message.id} message={message} />)}
+        <div aria-hidden={!pending} role="status" aria-label="回答を待っています" className={styles.waiting}>
+          <ConversationBubble message={{ id: -1, role: "poyon", kind: "text", text: "・・・" }} />
+        </div>
+      </div>
     </div>
   );
 }

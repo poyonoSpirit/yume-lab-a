@@ -1,4 +1,8 @@
 .panel {
+  --cloud: url("/scenes/desktop/cloud-dock.svg");
+  --art-end: 26vw;
+  --crest: 8vw;
+  --overlap: calc(var(--crest) + 12px);
   position: fixed;
   inset: 0;
   display: grid;
@@ -7,12 +11,32 @@
   font: 500 clamp(15px, 1.3vw, 19px)/1.65 "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
 }
 
+@media (orientation: portrait) {
+  .panel {
+    --cloud: url("/scenes/mobile/cloud-dock.svg");
+    --art-end: 37vw;
+  }
+}
+
 .history {
+  container-type: size;
+  margin-bottom: calc(-1 * var(--overlap));
+  scroll-padding-bottom: var(--overlap);
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;
   scrollbar-width: thin;
-  padding: max(4dvh, env(safe-area-inset-top)) max(4vw, (100vw - 1320px) / 2) 2dvh;
+}
+
+/* Keep animated transforms out of the scroll range. */
+.messages {
+  box-sizing: border-box;
+  min-height: 100cqh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: clip;
+  padding: max(4dvh, env(safe-area-inset-top)) max(4vw, (100vw - 1320px) / 2) calc(var(--overlap) + 2dvh);
 }
 
 .bubble {
@@ -48,6 +72,25 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+.cloudDock {
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--overlap);
+  background: linear-gradient(transparent calc(var(--crest) - 4px), #f8fff5 var(--crest));
+}
+
+/* Both drawings are opaque enough for a backing below the first 8% of width.
+   Crop the transparent side edges and extend the fill below the artwork. */
+.cloudDock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--cloud) center top / 102% auto no-repeat;
+  mask-image: linear-gradient(black calc(var(--art-end) - 8vw), transparent var(--art-end));
 }
 
 .controls {
@@ -134,8 +177,23 @@
 
 .inputFrame button:disabled { opacity: .55; cursor: default; }
 .waiting { margin-top: 2dvh; }
+
+.waiting[aria-hidden="true"] {
+  height: 0;
+  margin-top: 0;
+  visibility: hidden;
+  transform: translateY(100cqh);
+}
+
+/* Start the exit in the incoming reply's slot, even with a short history. */
+.messages:has(.waiting[aria-hidden="true"]) > .bubble:nth-last-child(2) {
+  order: 1;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .waiting { animation: breathe 1s ease-in-out infinite alternate; }
+  .waiting[aria-hidden="false"] { animation: breathe 1s ease-in-out infinite alternate; }
+  .waiting[aria-hidden="true"] {
+    transition: transform 240ms ease-in, visibility 0s 240ms;
+  }
 }
 @keyframes breathe { to { opacity: .65; } }
 
@@ -149,11 +207,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bubble { animation: appear 240ms ease-out; }
+  .messages > .bubble,
+  .waiting[aria-hidden="false"] .bubble { animation: appear 240ms ease-out; }
 }
 
 @keyframes appear {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(100cqh); }
   to { opacity: 1; transform: translateY(0); }
 }
 

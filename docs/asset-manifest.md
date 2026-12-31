@@ -6,6 +6,8 @@
 |---|---|---|---|---|
 |sky.webp|public/scenes/desktop/|全画面の星空|PC|WebP|
 |sky.webp|public/scenes/mobile/|全画面の星空|Mobile|WebP|
+|cloud-dock.svg|public/scenes/desktop/|会話と操作欄の境界|横長|SVG|
+|cloud-dock.svg|public/scenes/mobile/|会話と操作欄の境界|縦長・正方形|SVG|
 |poyon.webp|public/scenes/shared/characters/|月とぽよんツイン|PC・Mobile|WebP|
 |cloud.webp|public/scenes/shared/cloud/|ふわふわ雲|PC・Mobile|WebP|
 |bubble_1.svg|public/bubbles/|会話バブル 1|PC・Mobile|SVG|
